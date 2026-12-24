@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NONGTON KEH — IPTV Android TV</title>
+  <meta name="description" content="Aplikasi IPTV Android TV / Google TV 16:9 dengan navigasi remote D-Pad, teaser 3D partikel, aktivasi offline, dan panel admin tersembunyi." />
+  <meta property="og:title" content="NONGTON KEH" />
+  <meta property="og:description" content="Aplikasi IPTV Android TV / Google TV — apps by @qidamzphotograph" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070b14',
+            panel: '#0f172a',
+            card: '#131d33',
+          }
+        }
+      }
+    };
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #070b14;
+      color: #f1f5f9;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      user-select: none;
+    }
+    input, select, textarea {
+      user-select: text;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Highlight Fokus Remote D-Pad Android TV */
+    [data-tv-focus="true"]:focus,
+    [data-tv-focus="true"].tv-focused,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #fbbf24 !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.25) !important;
+    }
+
+    /* Transisi Layar Halus */
+    .screen-layer {
+      position: fixed;
+      inset: 0;
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.55s;
+    }
+    .screen-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Scrollbar Minimal */
+    .nk-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .nk-scroll::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    .nk-scroll::-webkit-scrollbar-thumb {
+      background: #24324d;
+      border-radius: 999px;
+    }
+    .nk-scroll::-webkit-scrollbar-thumb:hover {
+      background: #334669;
+    }
+
+    /* Auto-hide Control Bar */
+    .ctrl-bar {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .ctrl-bar.is-hidden {
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+    }
+    .top-overlay {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .top-overlay.is-hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+    }
+
+    @keyframes nkSpin {
+      to { transform: rotate(360deg); }
+    }
+    .nk-spinner {
+      animation: nkSpin 0.85s linear infinite;
+    }
+
+    input[type="range"].nk-slider {
+      accent-color: #10b981;
+      cursor: pointer;
+    }
+
+    .logo-plate {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 4px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen-layer, .ctrl-bar, .top-overlay { transition: none; }
+      .nk-spinner { animation: none; }
+    }
+  </style>
+</head>
+<body data-state="teaser">
+
+  <!-- ==================== 1. TEASER INTRO 3D PARTIKEL (14 DETIK) ==================== -->
+  <section id="screen-teaser" class="screen-layer z-50 flex flex-col justify-between overflow-hidden" style="background: radial-gradient(circle at 50% 48%, rgba(16,185,129,0.16) 0%, rgba(15,23,42,0.55) 42%, #070b14 78%);" aria-label="Intro Nongton Keh">
+    <canvas id="teaser-canvas" data-testid="teaser-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+    <!-- Reveal Logo Tajam di Akhir Animasi -->
+    <div id="teaser-reveal" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center opacity-0 transition-all duration-700" style="transform: scale(0.88);">
+      <div class="logo-plate p-2 mb-5">
+        <img id="teaser-logo-img" src="logo.png" alt="Logo NONGTON KEH" class="w-48 h-48 md:w-56 md:h-56 object-contain rounded-xl" />
+      </div>
+      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(16,185,129,0.45)]" style="text-wrap: balance;">
+        NONGTON KEH
+      </h1>
+      <p class="mt-2 text-base md:text-lg font-medium text-emerald-400 tracking-wide">
+        apps by @qidamzphotograph
+      </p>
+    </div>
+
+    <!-- Header Ringkas Intro -->
+    <div class="relative z-10 flex items-center justify-between px-6 py-5 md:px-10">
+      <div class="text-xs md:text-sm font-medium text-slate-300/90 tracking-wide">
+        NONGTON KEH <span class="text-slate-600 mx-1.5">·</span> <span class="text-slate-400">apps by @qidamzphotograph</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btn-teaser-audio" type="button" data-tv-focus="true" aria-label="Toggle suara intro"
+          class="px-4 py-2 rounded-lg bg-[#0f172a]/85 border border-slate-700/80 text-slate-200 hover:bg-[#131d33] text-sm font-semibold whitespace-nowrap shrink-0 flex items-center gap-2 transition-colors">
+          <svg id="icon-audio-off" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          <svg id="icon-audio-on" class="w-4 h-4 text-emerald-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span id="label-audio">Suara: Mati</span>
+        </button>
+        <button id="btn-skip-intro" type="button" data-tv-focus="true"
+          class="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-sm font-bold whitespace-nowrap shrink-0 transition-colors">
+          Lewati Intro ›
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar 14 Detik -->
+    <div class="relative z-10 px-6 pb-6 md:px-10 md:pb-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-300 mb-2">
+          <span id="teaser-phase-text">Menyiapkan bintang &amp; partikel 3D</span>
+          <span id="teaser-timer" class="font-mono tabular-nums text-emerald-400">00:00 / 00:14</span>
+        </div>
+        <div class="h-1.5 w-full bg-slate-800/90 rounded-full overflow-hidden">
+          <div id="teaser-progress-fill" class="h-full bg-gradient-to-r from-emerald-500 via-cyan-400 to-amber-400 rounded-full" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. LAYAR PEMBAYARAN & AKTIVASI (PAYWALL) ==================== -->
+  <section id="screen-paywall" class="screen-layer screen-hidden z-40 bg-[#070b14] overflow-y-auto nk-scroll" aria-label="Aktivasi NONGTON KEH" aria-hidden="true" inert>
+    <div class="min-h-full w-full max-w-[1320px] mx-auto px-6 py-6 md:px-10 md:py-7 flex flex-col justify-center">
+
+      <!-- Baris Brand -->
+      <header class="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-800/90">
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="logo-plate shrink-0">
+            <img id="paywall-logo-img" src="logo.png" alt="Logo NONGTON KEH" class="w-12 h-12 md:w-14 md:h-14 object-contain rounded-lg" />
+          </div>
+          <div class="min-w-0">
+            <button id="brand-trigger-paywall" type="button" data-tv-focus="true" aria-label="NONGTON KEH"
+              class="text-left text-2xl md:text-3xl font-extrabold tracking-tight text-white hover:text-emerald-300 transition-colors rounded px-1 -ml-1 whitespace-nowrap">
+              NONGTON KEH
+            </button>
+            <p class="text-xs md:text-sm font-medium text-emerald-400">apps by @qidamzphotograph</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="paywall-license-summary" class="hidden sm:inline text-xs md:text-sm text-slate-400 font-medium whitespace-nowrap">Status: Belum Aktif</span>
+          <button id="btn-replay-intro" type="button" data-tv-focus="true"
+            class="px-4 py-2 rounded-lg bg-[#0f172a] border border-slate-700/80 hover:bg-[#131d33] text-slate-200 text-xs md:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors">
+            Putar Intro
+          </button>
+        </div>
+      </header>
+
+      <!-- Notice Status (Dijadwalkan / Expired / Error) -->
+      <div id="paywall-status-banner" class="hidden mb-5 px-4 py-3 rounded-xl border text-sm font-medium"></div>
+
+      <!-- Konten Utama 2 Kolom Seimbang (16:9 Friendly) -->
+      <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- Kolom Kiri: Pilih Paket + ID Perangkat + Input Aktivasi -->
+        <div class="lg:col-span-7 flex flex-col gap-5">
+
+          <!-- Pilihan Paket -->
+          <div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-5 md:p-6">
+            <h2 class="text-lg font-bold text-white mb-1">Pilih Paket Langganan</h2>
+            <p class="text-sm text-slate-400 mb-4">Pilih paket untuk membuka akses penuh siaran TV di perangkat ini.</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button id="pkg-bulanan" type="button" data-tv-focus="true" data-plan="BLN"
+                class="text-left p-4 rounded-xl bg-[#131d33] border-2 border-emerald-500 transition-all hover:bg-[#182542]">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-base font-bold text-white">Paket Bulanan</span>
+                  <span id="pkg-check-BLN" class="text-xs font-bold text-emerald-400">Dipilih</span>
+                </div>
+                <div class="text-2xl font-extrabold text-white tabular-nums">Rp 25.000</div>
+                <div class="text-xs text-slate-400 mt-1 tabular-nums">Masa aktif 30 hari · Semua server</div>
+              </button>
+
+              <button id="pkg-tahunan" type="button" data-tv-focus="true" data-plan="THN"
+                class="text-left p-4 rounded-xl bg-[#131d33] border-2 border-slate-700/80 transition-all hover:bg-[#182542]">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="text-base font-bold text-white">Paket 1 Tahun</span>
+                  <span id="pkg-check-THN" class="text-xs font-semibold text-amber-400">Hemat Rp 100.000</span>
+                </div>
+                <div class="text-2xl font-extrabold text-white tabular-nums">Rp 200.000</div>
+                <div class="text-xs text-slate-400 mt-1 tabular-nums">Masa aktif 365 hari · Semua server</div>
+              </button>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-800/90 text-xs md:text-sm text-slate-300 leading-relaxed">
+              <span class="font-semibold text-white">Metode Pembayaran:</span>
+              Transfer Bank (BCA / BRI / Mandiri), E-Wallet (DANA / OVO / GoPay), atau QRIS. Konfirmasi pembayaran ke WhatsApp admin dengan melampirkan foto bukti transfer.
+            </div>
+          </div>
+
+          <!-- ID Perangkat & Input Kode Aktivasi -->
+          <div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-5 md:p-6 flex flex-col gap-5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-2">ID Perangkat TV Anda</label>
+              <div class="flex items-center gap-3">
+                <div id="display-device-id" data-testid="device-id" class="flex-1 px-4 py-3 rounded-xl bg-[#070b14] border border-slate-700 font-mono text-lg font-bold tracking-wider text-amber-400 tabular-nums truncate">
+                  NK-0000-0000
+                </div>
+                <button id="btn-copy-device-id" type="button" data-tv-focus="true"
+                  class="px-5 py-3 rounded-xl bg-[#131d33] border border-slate-600 hover:bg-slate-700 text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors">
+                  Salin ID
+                </button>
+              </div>
+            </div>
+
+            <form id="form-activate" class="pt-4 border-t border-slate-800/90" novalidate>
+              <label for="input-activation-code" class="block text-xs font-semibold text-slate-400 mb-2">Masukkan Kode Aktivasi</label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input id="input-activation-code" type="text" data-tv-focus="true" autocomplete="off" spellcheck="false"
+                  placeholder="NK1-XXXX-XXXX-YYYYMMDD-YYYYMMDD-BLN-XXXXXXXX"
+                  class="flex-1 min-w-0 px-4 py-3 rounded-xl bg-[#070b14] border border-slate-700 text-white font-mono text-xs md:text-sm placeholder:text-slate-500 uppercase focus:border-amber-400 focus:outline-none" />
+                <button id="btn-activate" type="submit" data-tv-focus="true"
+                  class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-sm font-extrabold whitespace-nowrap shrink-0 transition-colors">
+                  Aktifkan
+                </button>
+              </div>
+              <p id="activation-feedback" class="mt-2.5 text-xs md:text-sm min-h-[1.25rem] text-slate-400" role="status"></p>
+            </form>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: QR Code Kontras Tinggi & WhatsApp Konfirmasi -->
+        <div class="lg:col-span-5 bg-[#0f172a] border border-slate-800 rounded-2xl p-5 md:p-6 flex flex-col items-center justify-between text-center">
+          <div class="w-full">
+            <h2 class="text-lg font-bold text-white">Scan QR Konfirmasi</h2>
+            <p class="text-xs md:text-sm text-slate-400 mt-1">
+              Scan pakai HP dari sofa untuk kirim pesanan otomatis ke WhatsApp admin.
+            </p>
+          </div>
+
+          <div class="my-5 bg-white p-4 rounded-2xl shadow-lg inline-flex items-center justify-center">
+            <div id="paywall-qr" data-testid="paywall-qr" class="w-[196px] h-[196px] flex items-center justify-center bg-white"></div>
+          </div>
+
+          <div class="w-full space-y-3">
+            <div class="bg-[#131d33] rounded-xl px-4 py-3 text-left text-xs md:text-sm border border-slate-700/60">
+              <div class="flex justify-between gap-2 text-slate-400">
+                <span>Paket dipilih</span>
+                <span id="summary-plan-name" class="font-semibold text-white">Paket Bulanan (30 hari)</span>
+              </div>
+              <div class="flex justify-between gap-2 text-slate-400 mt-1.5">
+                <span>Total bayar</span>
+                <span id="summary-plan-price" class="font-bold text-emerald-400 tabular-nums">Rp 25.000</span>
+              </div>
+              <div class="flex justify-between gap-2 text-slate-400 mt-1.5">
+                <span>WhatsApp Admin</span>
+                <span class="font-mono text-white tabular-nums">+62 896-1094-9350</span>
+              </div>
+            </div>
+
+            <a id="btn-wa-confirm" href="https://wa.me/6289610949350" target="_blank" rel="noopener noreferrer" data-tv-focus="true"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-sm font-extrabold transition-colors whitespace-nowrap">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.14.11-1.84-.12-.43-.14-.98-.32-1.69-.62-2.97-1.28-4.9-4.27-5.05-4.47-.15-.2-1.21-1.61-1.21-3.07s.76-2.18 1.03-2.48c.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.08.93 2.23.08.15.13.33.03.53-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.36 1.46.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.81 2.02.96.3.15.49.22.56.34.07.12.07.72-.17 1.4z"/></svg>
+              Konfirmasi ke WhatsApp Admin
+            </a>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ==================== 3. PEMUTAR IPTV ANDROID TV (16:9 SPLIT-SCREEN) ==================== -->
+  <section id="screen-player" class="screen-layer screen-hidden z-30 bg-[#070b14] flex flex-col overflow-hidden" aria-label="Pemutar TV NONGTON KEH" aria-hidden="true" inert>
+
+    <!-- Header Atas Kompak -->
+    <header class="h-14 shrink-0 px-4 md:px-5 bg-[#0f172a] border-b border-slate-800 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="logo-plate p-1 shrink-0 rounded-lg">
+          <img id="header-logo-img" src="logo.png" alt="Logo NONGTON KEH" class="w-8 h-8 object-contain rounded" />
+        </div>
+        <div class="flex items-baseline gap-2.5 min-w-0">
+          <button id="brand-trigger-player" type="button" data-tv-focus="true" aria-label="NONGTON KEH"
+            class="text-base md:text-lg font-extrabold tracking-tight text-white hover:text-emerald-300 transition-colors rounded px-1 -ml-1 whitespace-nowrap shrink-0">
+            NONGTON KEH
+          </button>
+          <span class="hidden md:inline text-xs font-medium text-emerald-400 whitespace-nowrap shrink-0">apps by @qidamzphotograph</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="header-license-text" class="hidden sm:inline text-xs font-medium text-slate-300 mr-2 tabular-nums whitespace-nowrap"></span>
+        <button id="btn-toggle-drawer" type="button" data-tv-focus="true" aria-expanded="true"
+          class="px-3.5 py-1.5 rounded-lg bg-[#131d33] border border-slate-700 hover:bg-slate-700 text-xs md:text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors">
+          Channel
+        </button>
+        <button id="btn-toggle-promo" type="button" data-tv-focus="true" aria-expanded="true"
+          class="px-3.5 py-1.5 rounded-lg bg-[#131d33] border border-slate-700 hover:bg-slate-700 text-xs md:text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors">
+          Info &amp; QR
+        </button>
+      </div>
+    </header>
+
+    <!-- Area Split-Screen 3 Zona -->
+    <div class="flex-1 min-h-0 flex overflow-hidden">
+
+      <!-- DRAWER KIRI: Daftar Channel (Hanya Server 1 & Server 2, Tanpa Input URL) -->
+      <aside id="channel-drawer" class="w-[300px] lg:w-[330px] shrink-0 bg-[#0f172a] border-r border-slate-800 flex flex-col overflow-hidden transition-all duration-200">
+        <!-- Tab Server 1 & Server 2 -->
+        <div class="p-3 border-b border-slate-800 space-y-2.5 shrink-0">
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#070b14] rounded-xl border border-slate-800" role="tablist" aria-label="Pilih Server Playlist">
+            <button id="tab-server-1" type="button" role="tab" aria-selected="true" data-tv-focus="true" data-server="0"
+              class="py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors bg-emerald-500 text-[#04130d]">
+              Server 1
+            </button>
+            <button id="tab-server-2" type="button" role="tab" aria-selected="false" data-tv-focus="true" data-server="1"
+              class="py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors text-slate-300 hover:text-white">
+              Server 2
+            </button>
+          </div>
+
+          <!-- Pencarian -->
+          <div class="relative">
+            <input id="input-search" type="search" data-tv-focus="true" placeholder="Cari channel..."
+              class="w-full pl-9 pr-3 py-2 rounded-lg bg-[#070b14] border border-slate-700/90 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none" />
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+
+          <!-- Filter Kategori + Tombol Segarkan -->
+          <div class="flex items-center gap-2">
+            <select id="select-category" data-tv-focus="true" aria-label="Filter kategori channel"
+              class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[#070b14] border border-slate-700/90 text-xs font-medium text-slate-200 focus:border-amber-400 focus:outline-none">
+              <option value="ALL">Semua Kategori</option>
+            </select>
+            <button id="btn-refresh-playlist" type="button" data-tv-focus="true" aria-label="Segarkan playlist"
+              class="px-3 py-2 rounded-lg bg-[#131d33] border border-slate-700 hover:bg-slate-700 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors">
+              Segarkan
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400 tabular-nums px-0.5">
+            <span id="playlist-status-text">Menyiapkan playlist...</span>
+            <span id="channel-count-text">0 ch</span>
+          </div>
+        </div>
+
+        <!-- List Channel -->
+        <div id="channel-list" class="flex-1 min-h-0 overflow-y-auto nk-scroll p-2.5 space-y-1.5" role="list" aria-label="Daftar Channel"></div>
+      </aside>
+
+      <!-- TENGAH: Video Player 16:9 -->
+      <main id="player-stage" class="flex-1 min-w-0 bg-black relative flex items-center justify-center overflow-hidden">
+        <video id="tv-video" playsinline class="w-full h-full object-contain bg-black"></video>
+
+        <!-- Overlay Info Channel Atas (Auto-Hide) -->
+        <div id="player-top-overlay" class="top-overlay hidden absolute top-0 inset-x-0 p-4 bg-gradient-to-b from-black/80 via-black/35 to-transparent flex items-start justify-between gap-4 pointer-events-none z-10">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="now-logo-wrap" class="w-11 h-11 rounded-lg bg-[#0f172a]/90 border border-slate-700/70 flex items-center justify-center shrink-0 overflow-hidden">
+              <span class="text-xs font-extrabold text-emerald-400">TV</span>
+            </div>
+            <div class="min-w-0">
+              <div id="now-channel-title" class="text-base md:text-lg font-bold text-white truncate">Pilih Channel TV</div>
+              <div id="now-channel-meta" class="text-xs text-slate-300 truncate">Server 1 · Gunakan tombol panah / OK di remote</div>
+            </div>
+          </div>
+          <span id="now-engine-badge" class="px-2 py-1 rounded bg-[#0f172a]/85 border border-slate-600 font-mono text-[11px] font-bold text-emerald-400 shrink-0 uppercase">
+            AUTO
+          </span>
+        </div>
+
+        <!-- Overlay Idle -->
+        <div id="player-idle-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-[#070b14]/95 px-6 text-center">
+          <div class="logo-plate p-2 mb-4">
+            <img id="idle-logo-img" src="logo.png" alt="Logo NONGTON KEH" class="w-24 h-24 object-contain rounded-xl" />
+          </div>
+          <h2 class="text-xl font-bold text-white">Siap Menonton</h2>
+          <p id="idle-message" class="mt-1.5 text-sm text-slate-400 max-w-md">
+            Pilih channel dari daftar di kiri untuk mulai memutar siaran langsung.
+          </p>
+        </div>
+
+        <!-- Overlay Loading -->
+        <div id="player-loading-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/70 pointer-events-none">
+          <div class="w-12 h-12 rounded-full border-4 border-slate-700 border-t-emerald-400 nk-spinner mb-3"></div>
+          <div id="loading-channel-text" class="text-sm font-semibold text-white">Memuat siaran...</div>
+        </div>
+
+        <!-- Overlay Error Stream -->
+        <div id="player-error-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-[#070b14]/92 px-6 text-center">
+          <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Siaran Gagal Dimuat</h3>
+          <p id="player-error-text" class="mt-1.5 text-sm text-slate-300 max-w-md">
+            Koneksi stream terputus atau format tidak didukung oleh engine saat ini.
+          </p>
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button id="btn-error-retry" type="button" data-tv-focus="true"
+              class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-sm font-bold whitespace-nowrap transition-colors">
+              Coba Lagi
+            </button>
+            <button id="btn-error-switch-engine" type="button" data-tv-focus="true"
+              class="px-5 py-2.5 rounded-xl bg-[#131d33] border border-amber-400/70 hover:bg-slate-700 text-amber-300 text-sm font-bold whitespace-nowrap transition-colors">
+              Ganti Engine (TS / HLS / MP4)
+            </button>
+          </div>
+        </div>
+
+        <!-- Control Bar Bawah (Auto-Hide) -->
+        <div id="player-ctrl-bar" class="ctrl-bar absolute bottom-0 inset-x-0 px-4 py-3.5 bg-gradient-to-t from-black/90 via-black/55 to-transparent flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="btn-prev-ch" type="button" data-tv-focus="true" aria-label="Channel Sebelumnya"
+              class="px-3 py-2 rounded-lg bg-[#0f172a]/90 border border-slate-700 hover:bg-[#131d33] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              Prev
+            </button>
+            <button id="btn-play-pause" type="button" data-tv-focus="true" aria-label="Putar atau Jeda"
+              class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap">
+              <svg id="icon-play" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="icon-pause" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="label-play-pause">Putar</span>
+            </button>
+            <button id="btn-next-ch" type="button" data-tv-focus="true" aria-label="Channel Berikutnya"
+              class="px-3 py-2 rounded-lg bg-[#0f172a]/90 border border-slate-700 hover:bg-[#131d33] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">
+              Next
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M16 18h2V6h-2v12zM6 18l8.5-6L6 6v12z"/></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button id="btn-mute" type="button" data-tv-focus="true" aria-label="Bisukan suara"
+              class="p-2 rounded-lg bg-[#0f172a]/90 border border-slate-700 hover:bg-[#131d33] text-white">
+              <svg id="icon-vol-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <svg id="icon-vol-off" class="w-4 h-4 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+            <input id="input-volume" type="range" min="0" max="1" step="0.05" value="1" data-tv-focus="true" aria-label="Volume"
+              class="nk-slider w-20 md:w-24" />
+            <button id="btn-switch-engine" type="button" data-tv-focus="true" aria-label="Ganti Engine HLS atau TS"
+              class="px-3 py-2 rounded-lg bg-[#0f172a]/90 border border-slate-700 hover:bg-[#131d33] text-amber-300 font-mono text-xs font-bold whitespace-nowrap">
+              HLS / TS
+            </button>
+            <button id="btn-reload-stream" type="button" data-tv-focus="true" aria-label="Muat ulang siaran"
+              class="p-2 rounded-lg bg-[#0f172a]/90 border border-slate-700 hover:bg-[#131d33] text-white">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+            <button id="btn-fullscreen" type="button" data-tv-focus="true" aria-label="Layar penuh"
+              class="p-2 rounded-lg bg-[#0f172a]/90 border border-slate-700 hover:bg-[#131d33] text-white">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- PANEL KANAN: Promo / QR & Status Masa Aktif -->
+      <aside id="promo-panel" class="w-[260px] lg:w-[276px] shrink-0 bg-[#0f172a] border-l border-slate-800 p-4 flex flex-col justify-between overflow-y-auto nk-scroll">
+        <div class="space-y-4">
+          <div class="flex flex-col items-center text-center pt-1">
+            <div class="logo-plate p-1.5 mb-2.5">
+              <img id="promo-logo-img" src="logo.png" alt="Logo NONGTON KEH" class="w-16 h-16 object-contain rounded-lg" />
+            </div>
+            <div class="text-base font-extrabold text-white tracking-tight">NONGTON KEH</div>
+            <div class="text-xs font-medium text-emerald-400">apps by @qidamzphotograph</div>
+          </div>
+
+          <div class="bg-[#131d33] border border-slate-700/70 rounded-xl p-3.5 text-xs space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Status</span>
+              <span id="promo-status-label" class="font-bold text-emerald-400">Aktif</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Paket</span>
+              <span id="promo-plan-label" class="font-semibold text-white">-</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Berakhir</span>
+              <span id="promo-end-label" class="font-mono text-white tabular-nums">-</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">ID TV</span>
+              <span id="promo-device-label" class="font-mono text-amber-400 tabular-nums">-</span>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <div class="text-xs font-semibold text-slate-300 mb-2">Perpanjang / Order via WA</div>
+            <div class="bg-white p-3 rounded-xl inline-flex items-center justify-center shadow">
+              <div id="promo-qr" class="w-[180px] h-[180px] flex items-center justify-center bg-white"></div>
+            </div>
+            <div class="mt-2 font-mono text-xs text-slate-300 tabular-nums">+62 896-1094-9350</div>
+          </div>
+        </div>
+
+        <button id="btn-hide-promo" type="button" data-tv-focus="true"
+          class="mt-4 w-full py-2 rounded-lg bg-[#131d33] border border-slate-700 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors">
+          Sembunyikan Panel
+        </button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== 4. MODAL PIN ADMIN TERSEMBUNYI ==================== -->
+  <dialog id="modal-admin-pin" class="bg-transparent p-0 backdrop:bg-black/80 max-w-sm w-full rounded-2xl m-auto">
+    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl p-6 text-white shadow-2xl">
+      <h2 class="text-lg font-bold">Akses Panel Owner</h2>
+      <p class="text-xs text-slate-400 mt-1">Masukkan PIN admin untuk membuat kode aktivasi client.</p>
+      <form id="form-admin-pin" class="mt-4 space-y-3" novalidate>
+        <input id="input-admin-pin" type="password" inputmode="numeric" data-tv-focus="true" placeholder="PIN Admin"
+          class="w-full px-4 py-3 rounded-xl bg-[#070b14] border border-slate-700 text-white font-mono text-base tracking-widest text-center focus:border-amber-400 focus:outline-none" />
+        <p id="admin-pin-error" class="text-xs text-rose-400 min-h-[1rem]"></p>
+        <div class="flex gap-2.5">
+          <button id="btn-cancel-pin" type="button" data-tv-focus="true"
+            class="flex-1 py-2.5 rounded-xl bg-[#131d33] border border-slate-700 hover:bg-slate-700 text-sm font-semibold">
+            Batal
+          </button>
+          <button id="btn-submit-pin" type="submit" data-tv-focus="true"
+            class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-sm font-extrabold">
+            Masuk
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- ==================== 5. MODAL PANEL ADMIN / GENERATOR KODE ==================== -->
+  <dialog id="modal-admin-panel" class="bg-transparent p-0 backdrop:bg-black/80 max-w-xl w-[94vw] rounded-2xl m-auto">
+    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl p-5 text-white shadow-2xl max-h-[92vh] overflow-y-auto nk-scroll">
+      <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div>
+          <h2 class="text-lg font-extrabold">Panel Admin — Generator Lisensi</h2>
+          <p class="text-xs text-slate-400">Buat kode aktivasi offline terikat ID Perangkat &amp; jadwal aktif.</p>
+        </div>
+        <button id="btn-close-admin" type="button" data-tv-focus="true"
+          class="px-3.5 py-1.5 rounded-lg bg-[#131d33] border border-slate-700 hover:bg-slate-700 text-xs font-semibold shrink-0">
+          Tutup
+        </button>
+      </div>
+
+      <div class="mt-3.5 space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="admin-device-id" class="text-xs font-semibold text-slate-300">ID Perangkat Client</label>
+            <button id="btn-admin-use-current-id" type="button" data-tv-focus="true"
+              class="text-xs font-semibold text-emerald-400 hover:underline">
+              Pakai ID TV Ini
+            </button>
+          </div>
+          <input id="admin-device-id" type="text" data-tv-focus="true" placeholder="NK-XXXX-XXXX"
+            class="w-full px-3.5 py-2 rounded-xl bg-[#070b14] border border-slate-700 font-mono text-sm uppercase text-amber-300 focus:border-amber-400 focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="admin-plan" class="block text-xs font-semibold text-slate-300 mb-1">Pilih Paket</label>
+          <select id="admin-plan" data-tv-focus="true"
+            class="w-full px-3.5 py-2 rounded-xl bg-[#070b14] border border-slate-700 text-sm text-white focus:border-amber-400 focus:outline-none">
+            <option value="BLN">Paket Bulanan (30 Hari — Rp 25.000)</option>
+            <option value="THN">Paket 1 Tahun (365 Hari — Rp 200.000)</option>
+            <option value="CST">Custom Tanggal</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="admin-start-date" class="block text-xs font-semibold text-slate-300 mb-1">Tanggal Mulai Aktif</label>
+            <input id="admin-start-date" type="date" data-tv-focus="true"
+              class="w-full px-3 py-2 rounded-xl bg-[#070b14] border border-slate-700 text-sm text-white font-mono focus:border-amber-400 focus:outline-none" />
+          </div>
+          <div>
+            <label for="admin-end-date" class="block text-xs font-semibold text-slate-300 mb-1">Tanggal Berakhir</label>
+            <input id="admin-end-date" type="date" data-tv-focus="true"
+              class="w-full px-3 py-2 rounded-xl bg-[#070b14] border border-slate-700 text-sm text-white font-mono focus:border-amber-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label for="admin-client-wa" class="block text-xs font-semibold text-slate-300 mb-1">Nomor WA Client (Opsional, format 628xxx)</label>
+          <input id="admin-client-wa" type="tel" data-tv-focus="true" placeholder="Contoh: 6281234567890"
+            class="w-full px-3.5 py-2 rounded-xl bg-[#070b14] border border-slate-700 text-sm text-white font-mono focus:border-amber-400 focus:outline-none" />
+        </div>
+
+        <button id="btn-generate-code" type="button" data-tv-focus="true"
+          class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-sm font-extrabold transition-colors">
+          Generate Kode
+        </button>
+
+        <div id="admin-result-box" class="hidden bg-[#131d33] border border-slate-700 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-400">Kode Aktivasi Siap Kirim</span>
+            <span id="admin-result-status" class="font-bold text-emerald-400">Aktif</span>
+          </div>
+          <div id="admin-generated-code" data-testid="generated-code"
+            class="p-2.5 rounded-lg bg-[#070b14] border border-slate-700 font-mono text-xs md:text-sm font-bold text-amber-300 break-all select-all"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button id="btn-copy-generated" type="button" data-tv-focus="true"
+              class="py-2 rounded-lg bg-[#0f172a] border border-slate-600 hover:bg-slate-700 text-xs font-bold text-white">
+              Salin Kode
+            </button>
+            <a id="btn-send-wa-client" href="#" target="_blank" rel="noopener noreferrer" data-tv-focus="true"
+              class="py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs font-extrabold text-[#04130d] inline-flex items-center justify-center">
+              Kirim Kode ke WA Client
+            </a>
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between gap-3">
+          <span class="text-xs text-slate-400">Perangkat saat ini</span>
+          <button id="btn-admin-reset-license" type="button" data-tv-focus="true"
+            class="px-3.5 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-xs font-semibold text-rose-300">
+            Kunci / Hapus Lisensi TV Ini
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast Notifikasi Ringan -->
+  <div id="nk-toast" role="status" aria-live="polite"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-2.5 rounded-xl bg-[#131d33] border border-amber-400/70 text-white text-sm font-semibold shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+
+  <script>
+    /* ==================== KONFIGURASI UTAMA ==================== */
+    const CONFIG = {
+      appName: 'NONGTON KEH',
+      subtitle: 'apps by @qidamzphotograph',
+      adminWa: '6289610949350',
+      adminWaDisplay: '+62 896-1094-9350',
+      adminPin: '202699',
+      licenseSecret: 'NK-QIDAMZ-TV-2026-S3CR3T',
+      teaserDurationSec: 14,
+      logoFile: 'logo.png',
+      plans: {
+        BLN: { code: 'BLN', name: 'Paket Bulanan', days: 30, price: 25000, priceLabel: 'Rp 25.000' },
+        THN: { code: 'THN', name: 'Paket 1 Tahun', days: 365, price: 200000, priceLabel: 'Rp 200.000' },
+        CST: { code: 'CST', name: 'Custom Tanggal', days: 0, price: 0, priceLabel: 'Sesuai Kesepakatan' },
+      },
+      playlists: [
+        { id: 'server1', label: 'Server 1', url: 'https://masterplayer.pro/playlist/Rizon875/Rizon875/m3u_plus' },
+        { id: 'server2', label: 'Server 2', url: 'https://masterplayer.pro/playlist/Edisumardi96/Edisumardi96/m3u_plus' },
+      ],
+      storageKeys: {
+        deviceId: 'nk_device_id_v1',
+        license: 'nk_license_code_v1',
+        playlistPrefix: 'nk_playlist_cache_v1_',
+        lastServer: 'nk_last_server_v1',
+      },
+    };
+
+    /* Fallback SVG Pop-Art TV (Kuning / Pink / Cyan) jika logo.png tidak tersedia */
+    const FALLBACK_LOGO_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">' +
+      '<rect width="240" height="240" rx="28" fill="#ffffff"/>' +
+      '<line x1="95" y1="62" x2="72" y2="28" stroke="#0f172a" stroke-width="10" stroke-linecap="round"/>' +
+      '<line x1="95" y1="62" x2="72" y2="28" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="70" cy="26" r="8" fill="#ec4899" stroke="#0f172a" stroke-width="4"/>' +
+      '<line x1="145" y1="62" x2="168" y2="28" stroke="#0f172a" stroke-width="10" stroke-linecap="round"/>' +
+      '<line x1="145" y1="62" x2="168" y2="28" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="170" cy="26" r="8" fill="#ec4899" stroke="#0f172a" stroke-width="4"/>' +
+      '<path d="M92 66a28 24 0 0 1 56 0z" fill="#ec4899" stroke="#0f172a" stroke-width="6"/>' +
+      '<rect x="34" y="64" width="172" height="114" rx="20" fill="#fde047" stroke="#0f172a" stroke-width="8"/>' +
+      '<rect x="50" y="78" width="110" height="84" rx="14" fill="#22d3ee" stroke="#0f172a" stroke-width="6"/>' +
+      '<polygon points="92,98 134,120 92,142" fill="#ec4899" stroke="#0f172a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<circle cx="182" cy="94" r="10" fill="#ec4899" stroke="#0f172a" stroke-width="4"/>' +
+      '<circle cx="182" cy="122" r="10" fill="#22d3ee" stroke="#0f172a" stroke-width="4"/>' +
+      '<rect x="171" y="140" width="22" height="22" rx="4" fill="#22d3ee" stroke="#0f172a" stroke-width="4"/>' +
+      '<g transform="rotate(-4 120 190)">' +
+      '<rect x="26" y="164" width="188" height="44" rx="6" fill="#ec4899" stroke="#0f172a" stroke-width="6"/>' +
+      '<text x="120" y="194" font-family="sans-serif" font-weight="900" font-size="25" fill="#fde047" text-anchor="middle" stroke="#0f172a" stroke-width="1.5">NONGTON KEH</text>' +
+      '</g></svg>'
+    );
+
+    /* ==================== PURE JS LICENSE HASH ==================== */
+    function fnv1a32(str, seed) {
+      let h = (seed === undefined ? 0x811c9dc5 : seed) >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h >>> 0;
+    }
+
+    function computeLicenseSignature(deviceId, startCompact, endCompact, planCode, secret) {
+      const cleanDev = String(deviceId || '').trim().toUpperCase();
+      const cleanPlan = String(planCode || '').trim().toUpperCase();
+      const payload = cleanDev + '|' + startCompact + '|' + endCompact + '|' + cleanPlan + '|' + secret;
+      const rev = payload.split('').reverse().join('');
+      const h1 = fnv1a32(payload, 0x811c9dc5);
+      const h2 = fnv1a32(rev + ':' + h1.toString(16), 0x9e3779b9);
+      const mixed = ((h1 ^ (h2 >>> 3)) >>> 0).toString(16).padStart(8, '0').toUpperCase();
+      return mixed;
+    }
+
+    function formatDateCompact(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return '' + y + m + d;
+    }
+
+    function dateInputToCompact(isoDate) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+      return m ? m[1] + m[2] + m[3] : '';
+    }
+
+    function compactToDateInput(compact) {
+      const m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(compact || '').trim());
+      return m ? m[1] + '-' + m[2] + '-' + m[3] : '';
+    }
+
+    function isValidCompactDate(compact) {
+      const m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(compact || '').trim());
+      if (!m) return false;
+      const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+      const dt = new Date(y, mo - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+    }
+
+    function compactToDisplayDate(compact) {
+      if (!isValidCompactDate(compact)) return '-';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const y = compact.slice(0, 4);
+      const mo = Number(compact.slice(4, 6)) - 1;
+      const d = Number(compact.slice(6, 8));
+      return d + ' ' + months[mo] + ' ' + y;
+    }
+
+    function compactToEpochDay(compact) {
+      const y = Number(compact.slice(0, 4));
+      const mo = Number(compact.slice(4, 6)) - 1;
+      const d = Number(compact.slice(6, 8));
+      return Math.floor(Date.UTC(y, mo, d) / 86400000);
+    }
+
+    function addDaysToIsoDate(isoDate, days) {
+      const c = dateInputToCompact(isoDate);
+      if (!isValidCompactDate(c)) return '';
+      const dt = new Date(Number(c.slice(0, 4)), Number(c.slice(4, 6)) - 1, Number(c.slice(6, 8)));
+      dt.setDate(dt.getDate() + days);
+      return compactToDateInput(formatDateCompact(dt));
+    }
+
+    function normalizeDeviceId(raw) {
+      const clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const body = clean.startsWith('NK') ? clean.slice(2) : clean;
+      if (body.length !== 8) return '';
+      return 'NK-' + body.slice(0, 4) + '-' + body.slice(4, 8);
+    }
+
+    function generateLicenseCode(deviceId, startIso, endIso, planCode, secret) {
+      const normDev = normalizeDeviceId(deviceId);
+      const startC = dateInputToCompact(startIso);
+      const endC = dateInputToCompact(endIso);
+      const plan = String(planCode || 'BLN').toUpperCase();
+      if (!normDev || !isValidCompactDate(startC) || !isValidCompactDate(endC) || endC < startC) {
+        return '';
+      }
+      if (!['BLN', 'THN', 'CST'].includes(plan)) return '';
+      const sig = computeLicenseSignature(normDev, startC, endC, plan, secret || CONFIG.licenseSecret);
+      return 'NK1-' + normDev.slice(3) + '-' + startC + '-' + endC + '-' + plan + '-' + sig;
+    }
+
+    function validateLicenseCode(rawCode, expectedDeviceId, todayCompact, secret) {
+      const code = String(rawCode || '').trim().toUpperCase();
+      const parts = code.split('-');
+      if (parts.length !== 7 || parts[0] !== 'NK1') {
+        return { valid: false, status: 'INVALID', message: 'Format kode aktivasi tidak valid.' };
+      }
+      const codeDev = 'NK-' + parts[1] + '-' + parts[2];
+      const startC = parts[3];
+      const endC = parts[4];
+      const plan = parts[5];
+      const sig = parts[6];
+
+      if (!normalizeDeviceId(codeDev)) {
+        return { valid: false, status: 'INVALID', message: 'ID Perangkat dalam kode tidak valid.' };
+      }
+      if (!isValidCompactDate(startC) || !isValidCompactDate(endC) || endC < startC) {
+        return { valid: false, status: 'INVALID', message: 'Tanggal masa aktif pada kode tidak valid.' };
+      }
+      if (!['BLN', 'THN', 'CST'].includes(plan)) {
+        return { valid: false, status: 'INVALID', message: 'Kode paket tidak dikenal.' };
+      }
+      const expDev = normalizeDeviceId(expectedDeviceId);
+      if (codeDev !== expDev) {
+        return { valid: false, status: 'WRONG_DEVICE', message: 'Kode ini bukan untuk ID Perangkat TV ini (' + expDev + ').' };
+      }
+      const expectedSig = computeLicenseSignature(codeDev, startC, endC, plan, secret || CONFIG.licenseSecret);
+      if (sig !== expectedSig) {
+        return { valid: false, status: 'BAD_SIG', message: 'Signature kode aktivasi salah atau telah diubah.' };
+      }
+
+      const today = todayCompact || formatDateCompact(new Date());
+      const planInfo = CONFIG.plans[plan] || { name: plan };
+      const daysLeft = compactToEpochDay(endC) - compactToEpochDay(today) + 1;
+      const daysUntilStart = compactToEpochDay(startC) - compactToEpochDay(today);
+
+      if (today < startC) {
+        return {
+          valid: true,
+          status: 'SCHEDULED',
+          code,
+          deviceId: codeDev,
+          startCompact: startC,
+          endCompact: endC,
+          plan,
+          planName: planInfo.name,
+          daysUntilStart,
+          daysLeft: 0,
+          message: 'Kode valid (Dijadwalkan). Aktif mulai ' + compactToDisplayDate(startC) + ' (' + daysUntilStart + ' hari lagi).',
+        };
+      }
+      if (today > endC) {
+        return {
+          valid: true,
+          status: 'EXPIRED',
+          code,
+          deviceId: codeDev,
+          startCompact: startC,
+          endCompact: endC,
+          plan,
+          planName: planInfo.name,
+          daysLeft: 0,
+          message: 'Masa aktif telah berakhir pada ' + compactToDisplayDate(endC) + '. Silakan perpanjang paket.',
+        };
+      }
+      return {
+        valid: true,
+        status: 'ACTIVE',
+        code,
+        deviceId: codeDev,
+        startCompact: startC,
+        endCompact: endC,
+        plan,
+        planName: planInfo.name,
+        daysLeft,
+        message: 'Aktif · ' + daysLeft + ' hari tersisa.',
+      };
+    }
+
+    /* ==================== PARSER M3U / M3U_PLUS & DETEKSI ENGINE ==================== */
+    function isDirectVideoUrl(url) {
+      const u = String(url || '').trim().toLowerCase().split('?')[0].split('#')[0];
+      return /\.(mp4|mkv|webm|mov|m4v|avi)$/i.test(u) || /\/(movie|series)\//i.test(u);
+    }
+
+    function detectStreamEngine(url) {
+      const u = String(url || '').trim().toLowerCase().split('?')[0].split('#')[0];
+      if (isDirectVideoUrl(u)) return 'mp4';
+      if (u.endsWith('.m3u8') || u.includes('.m3u8')) return 'hls';
+      if (u.endsWith('.ts') || u.endsWith('.m2ts')) return 'ts';
+      // Xtream Codes live URL: /live/user/pass/12345 atau /user/pass/12345
+      if (/\/live\/[^/]+\/[^/]+\/\d+/.test(u)) return 'ts';
+      if (/^https?:\/\/[^/]+\/[^/]+\/[^/]+\/\d+$/.test(u)) return 'ts';
+      return 'hls';
+    }
+
+    function toggleXtreamUrlEngine(url, targetEngine) {
+      const raw = String(url || '').trim();
+      if (targetEngine === 'mp4' || isDirectVideoUrl(raw)) return raw;
+      const [base, query] = raw.split('?');
+      const q = query ? '?' + query : '';
+      if (targetEngine === 'hls') {
+        if (/\.m3u8$/i.test(base)) return raw;
+        if (/\.(m2)?ts$/i.test(base)) return base.replace(/\.(m2)?ts$/i, '.m3u8') + q;
+        if (/\/(live\/)?[^/]+\/[^/]+\/\d+$/i.test(base)) return base + '.m3u8' + q;
+        return raw;
+      } else {
+        if (/\.(m2)?ts$/i.test(base)) return raw;
+        if (/\.m3u8$/i.test(base)) return base.replace(/\.m3u8$/i, '.ts') + q;
+        if (/\/(live\/)?[^/]+\/[^/]+\/\d+$/i.test(base)) return base + '.ts' + q;
+        return raw;
+      }
+    }
+
+    function parseM3U(text) {
+      const lines = String(text || '').replace(/\r/g, '').split('\n');
+      const channels = [];
+      let pending = null;
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith('#EXTINF:')) {
+          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+          const nameAttrMatch = line.match(/tvg-name="([^"]*)"/i);
+          const commaIdx = line.lastIndexOf(',');
+          const displayName = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : '';
+          pending = {
+            name: displayName || (nameAttrMatch ? nameAttrMatch[1].trim() : 'Channel ' + (channels.length + 1)),
+            logo: logoMatch ? logoMatch[1].trim() : '',
+            group: (groupMatch && groupMatch[1].trim()) ? groupMatch[1].trim() : 'Umum',
+          };
+        } else if (line.startsWith('#')) {
+          continue;
+        } else if (/^https?:\/\//i.test(line)) {
+          const meta = pending || { name: 'Channel ' + (channels.length + 1), logo: '', group: 'Umum' };
+          channels.push({
+            index: channels.length,
+            name: meta.name,
+            logo: meta.logo,
+            group: meta.group,
+            url: line,
+            engine: detectStreamEngine(line),
+          });
+          pending = null;
+        }
+      }
+      return channels;
+    }
+
+    /* ==================== STATE APLIKASI ==================== */
+    const state = {
+      screen: 'teaser',
+      deviceId: '',
+      selectedPlan: 'BLN',
+      license: null,
+      activeServerIdx: 0,
+      serverCache: [null, null],
+      channels: [],
+      filteredChannels: [],
+      renderedCount: 0,
+      renderChunk: 120,
+      activeChannel: null,
+      activeEngine: null,
+      hlsInstance: null,
+      mpegtsInstance: null,
+      drawerOpen: true,
+      promoOpen: true,
+      controlHideTimer: null,
+      toastTimer: null,
+      teaserRunning: false,
+      teaserRaf: null,
+      teaserAudioOn: false,
+      audioCtx: null,
+      adminTapTimes: [],
+      licenseCheckTimer: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    /* ==================== UTILITAS STORAGE, TOAST & CLIPBOARD ==================== */
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) { /* abaikan kuota */ }
+    }
+    function safeRemoveStorage(key) {
+      try { localStorage.removeItem(key); } catch (e) { /* abaikan */ }
+    }
+
+    function showToast(msg) {
+      const el = $('nk-toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => {
+        el.style.opacity = '0';
+      }, 2600);
+    }
+
+    function copyText(text, successMsg) {
+      const done = () => showToast(successMsg || 'Berhasil disalin');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) { /* abaikan */ }
+      document.body.removeChild(ta);
+      if (cb) cb();
+    }
+
+    function getOrCreateDeviceId() {
+      let existing = normalizeDeviceId(safeGetStorage(CONFIG.storageKeys.deviceId));
+      if (existing) return existing;
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let body = '';
+      for (let i = 0; i < 8; i++) {
+        body += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const created = 'NK-' + body.slice(0, 4) + '-' + body.slice(4, 8);
+      safeSetStorage(CONFIG.storageKeys.deviceId, created);
+      return created;
+    }
+
+    function bindLogoFallbacks() {
+      const ids = ['teaser-logo-img', 'paywall-logo-img', 'header-logo-img', 'idle-logo-img', 'promo-logo-img'];
+      ids.forEach((id) => {
+        const img = $(id);
+        if (!img) return;
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = FALLBACK_LOGO_SVG;
+        };
+      });
+    }
+
+    /* ==================== QR CODE GENERATOR + FALLBACK ==================== */
+    function buildWaConfirmUrl(planCode) {
+      const plan = CONFIG.plans[planCode] || CONFIG.plans.BLN;
+      const msg =
+        'Halo Admin NONGTON KEH,\n' +
+        'Saya ingin aktivasi IPTV Android TV:\n' +
+        '- Paket: ' + plan.name + ' (' + plan.days + ' hari)\n' +
+        '- Harga: ' + plan.priceLabel + '\n' +
+        '- ID Perangkat: ' + state.deviceId + '\n\n' +
+        'Berikut saya lampirkan foto bukti pembayaran.';
+      return 'https://wa.me/' + CONFIG.adminWa + '?text=' + encodeURIComponent(msg);
+    }
+
+    function renderQrBox(containerEl, url, sizePx) {
+      if (!containerEl) return;
+      containerEl.innerHTML = '';
+      try {
+        if (typeof window.QRCode === 'function') {
+          new window.QRCode(containerEl, {
+            text: url,
+            width: sizePx,
+            height: sizePx,
+            colorDark: '#070b14',
+            colorLight: '#ffffff',
+            correctLevel: window.QRCode.CorrectLevel.M,
+          });
+          return;
+        }
+      } catch (e) { /* lanjut fallback */ }
+      const img = document.createElement('img');
+      img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=' + sizePx + 'x' + sizePx + '&data=' + encodeURIComponent(url);
+      img.alt = 'QR Code WhatsApp Admin';
+      img.width = sizePx;
+      img.height = sizePx;
+      img.className = 'block bg-white';
+      img.onerror = function () {
+        containerEl.textContent = 'QR tidak tersedia offline';
+        containerEl.className = 'text-xs font-semibold text-slate-800 p-3 text-center';
+      };
+      containerEl.appendChild(img);
+    }
+
+    /* ==================== NAVIGASI LAYAR ==================== */
+    function setScreen(target) {
+      state.screen = target;
+      document.body.setAttribute('data-state', target);
+      const map = {
+        teaser: $('screen-teaser'),
+        paywall: $('screen-paywall'),
+        player: $('screen-player'),
+      };
+      Object.keys(map).forEach((k) => {
+        const el = map[k];
+        const active = k === target;
+        el.classList.toggle('screen-hidden', !active);
+        el.setAttribute('aria-hidden', active ? 'false' : 'true');
+        if (active) el.removeAttribute('inert');
+        else el.setAttribute('inert', '');
+      });
+
+      if (target !== 'teaser') stopTeaser();
+      if (target === 'paywall') {
+        stopPlayback();
+        updatePaywallUi();
+        setTimeout(() => focusElement($('pkg-bulanan')), 80);
+      }
+      if (target === 'player') {
+        updatePromoPanel();
+        initPlayerBoot();
+        showControlBarTemporarily();
+        setTimeout(() => focusElement($('tab-server-' + (state.activeServerIdx + 1))), 80);
+      }
+    }
+
+    /* ==================== 1. TEASER INTRO 3D PARTIKEL (14 DETIK) ==================== */
+    function buildProceduralTvParticles(count) {
+      const pts = [];
+      const addRect = (x0, y0, x1, y1, color, n) => {
+        for (let i = 0; i < n; i++) {
+          pts.push({
+            tx: x0 + Math.random() * (x1 - x0),
+            ty: y0 + Math.random() * (y1 - y0),
+            tz: (Math.random() - 0.5) * 18,
+            color,
+          });
+        }
+      };
+      // Rangka TV Kuning
+      addRect(-125, -75, 125, 65, '#fde047', Math.floor(count * 0.25));
+      // Layar Cyan
+      addRect(-100, -56, 52, 46, '#22d3ee', Math.floor(count * 0.28));
+      // Segitiga Play Pink
+      for (let i = 0; i < Math.floor(count * 0.14); i++) {
+        const u = Math.random();
+        const v = Math.random() * (1 - u);
+        const px = -44 + u * 54 + v * 0;
+        const py = -32 + u * 27 + v * 54;
+        pts.push({ tx: px, ty: py, tz: 14, color: '#ec4899' });
+      }
+      // Antena Cyan + Ujung Pink
+      for (let i = 0; i < Math.floor(count * 0.08); i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const t = Math.random();
+        pts.push({
+          tx: side * (16 + t * 52),
+          ty: -78 - t * 56,
+          tz: (Math.random() - 0.5) * 8,
+          color: t > 0.88 ? '#ec4899' : '#22d3ee',
+        });
+      }
+      // Banner Bawah Pink "NONGTON KEH"
+      addRect(-135, 76, 135, 122, '#ec4899', Math.floor(count * 0.25));
+      return pts;
+    }
+
+    function sampleLogoParticles(imgEl, maxPoints) {
+      try {
+        const off = document.createElement('canvas');
+        const size = 96;
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d', { willReadFrequently: true });
+        octx.clearRect(0, 0, size, size);
+        octx.drawImage(imgEl, 0, 0, size, size);
+        const data = octx.getImageData(0, 0, size, size).data;
+        const raw = [];
+        for (let y = 0; y < size; y += 2) {
+          for (let x = 0; x < size; x += 2) {
+            const idx = (y * size + x) * 4;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+            // Abaikan transparan & latar putih polos
+            if (a < 100) continue;
+            if (r > 235 && g > 235 && b > 235) continue;
+            raw.push({
+              tx: (x - size / 2) * 3.1,
+              ty: (y - size / 2) * 3.1,
+              tz: (Math.random() - 0.5) * 26,
+              color: 'rgb(' + r + ',' + g + ',' + b + ')',
+            });
+          }
+        }
+        if (raw.length < 180) return buildProceduralTvParticles(maxPoints);
+        if (raw.length > maxPoints) {
+          const step = raw.length / maxPoints;
+          const sampled = [];
+          for (let i = 0; i < maxPoints; i++) sampled.push(raw[Math.floor(i * step)]);
+          return sampled;
+        }
+        return raw;
+      } catch (e) {
+        // Fallback aman jika canvas terkena CORS file://
+        return buildProceduralTvParticles(maxPoints);
+      }
+    }
+
+    function ensureAudioCtx() {
+      if (!state.audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) state.audioCtx = new AC();
+      }
+      if (state.audioCtx && state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume().catch(() => {});
+      }
+      return state.audioCtx;
+    }
+
+    function playSynthCue(freq, duration, gainVal, type) {
+      if (!state.teaserAudioOn) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(gainVal || 0.06, ctx.currentTime + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration + 0.05);
+    }
+
+    function startTeaser() {
+      const canvas = $('teaser-canvas');
+      const ctx = canvas.getContext('2d');
+      const revealEl = $('teaser-reveal');
+      const fillEl = $('teaser-progress-fill');
+      const timerEl = $('teaser-timer');
+      const phaseEl = $('teaser-phase-text');
+
+      let w = 0, h = 0;
+      const resize = () => {
+        w = canvas.clientWidth || window.innerWidth;
+        h = canvas.clientHeight || window.innerHeight;
+        canvas.width = w;
+        canvas.height = h;
+      };
+      resize();
+      window.addEventListener('resize', resize);
+      state._teaserResize = resize;
+
+      const stars = [];
+      for (let i = 0; i < 110; i++) {
+        stars.push({
+          x: (Math.random() - 0.5) * 1400,
+          y: (Math.random() - 0.5) * 900,
+          z: Math.random() * 1100 + 80,
+          s: Math.random() * 1.8 + 0.6,
+        });
+      }
+
+      let logoParticles = buildProceduralTvParticles(650);
+      const initParticles = (targets) => {
+        logoParticles = targets.map((p, i) => {
+          const angle = (i * 2.39996) % (Math.PI * 2);
+          const radius = 260 + Math.random() * 440;
+          return {
+            x: Math.cos(angle) * radius,
+            y: Math.sin(angle) * radius,
+            z: (Math.random() - 0.5) * 850,
+            tx: p.tx,
+            ty: p.ty,
+            tz: p.tz,
+            angle,
+            radius,
+            color: p.color,
+            size: Math.random() * 2.6 + 1.8,
+          };
+        });
+      };
+      initParticles(logoParticles);
+
+      // Muat logo.png untuk sampling pixel warna
+      const probe = new Image();
+      probe.onload = () => initParticles(sampleLogoParticles(probe, 680));
+      probe.src = CONFIG.logoFile;
+
+      const duration = CONFIG.teaserDurationSec;
+      const startTime = performance.now();
+      let cuesFired = { c1: false, c2: false, c3: false };
+      state.teaserRunning = true;
+
+      const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+      const fmtSec = (s) => '00:' + String(Math.min(duration, Math.floor(s))).padStart(2, '0');
+
+      const tick = (now) => {
+        if (!state.teaserRunning) return;
+        const elapsed = (now - startTime) / 1000;
+        const p = Math.min(1, elapsed / duration);
+
+        // UI Timer & Progress
+        fillEl.style.width = (p * 100).toFixed(2) + '%';
+        timerEl.textContent = fmtSec(elapsed) + ' / 00:' + String(duration).padStart(2, '0');
+
+        if (elapsed < 4.2) {
+          phaseEl.textContent = 'Pusaran bintang & energi partikel 3D';
+          if (!cuesFired.c1 && elapsed > 0.2) { cuesFired.c1 = true; playSynthCue(130.8, 3.5, 0.05, 'triangle'); }
+        } else if (elapsed < 9.0) {
+          phaseEl.textContent = 'Membentuk logo 3D NONGTON KEH';
+          if (!cuesFired.c2) { cuesFired.c2 = true; playSynthCue(261.6, 2.2, 0.06, 'sine'); playSynthCue(329.6, 2.2, 0.04, 'triangle'); }
+        } else if (elapsed < 12.6) {
+          phaseEl.textContent = 'Gelombang neon & reveal brand';
+          if (!cuesFired.c3) {
+            cuesFired.c3 = true;
+            playSynthCue(523.25, 2.5, 0.06, 'triangle');
+            playSynthCue(659.25, 2.5, 0.04, 'sine');
+            playSynthCue(783.99, 2.8, 0.04, 'sine');
+          }
+        } else {
+          phaseEl.textContent = 'Membuka layar utama...';
+        }
+
+        // Bersihkan frame ringan (ambient glow ditangani CSS belakang canvas)
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2 - 10;
+        const fov = 560;
+
+        // Layer 1: Starfield 3D
+        const starSpeed = elapsed < 4.5 ? 240 : 90;
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.72)';
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          st.z -= starSpeed * 0.016;
+          if (st.z < 10) st.z = 1150;
+          const sc = fov / st.z;
+          const sx = cx + st.x * sc;
+          const sy = cy + st.y * sc;
+          if (sx < 0 || sx > w || sy < 0 || sy > h) continue;
+          const sz = Math.max(1, st.s * sc * 0.9);
+          ctx.fillRect(sx, sy, sz, sz);
+        }
+
+        // Layer 2: Partikel 3D Logo (Swirl -> Assemble -> Disperse saat reveal)
+        const rotY = elapsed < 9 ? Math.sin(elapsed * 0.7) * 0.45 : Math.sin(elapsed * 1.4) * 0.08;
+        const cosR = Math.cos(rotY), sinR = Math.sin(rotY);
+        const assembleT = easeOutCubic(Math.max(0, Math.min(1, (elapsed - 2.6) / 5.4)));
+        const fadeOutP = elapsed > 9.3 ? Math.max(0, 1 - (elapsed - 9.3) / 1.4) : 1;
+
+        if (fadeOutP > 0.02) {
+          ctx.globalAlpha = fadeOutP;
+          for (let i = 0; i < logoParticles.length; i++) {
+            const pt = logoParticles[i];
+            const swirlAngle = pt.angle + elapsed * (elapsed < 4 ? 1.8 : 0.7);
+            const sx0 = Math.cos(swirlAngle) * pt.radius * (1 - assembleT * 0.65);
+            const sy0 = Math.sin(swirlAngle) * pt.radius * 0.65 * (1 - assembleT * 0.65);
+            const sz0 = Math.sin(swirlAngle * 2 + i) * 260 * (1 - assembleT);
+
+            const lx = sx0 + (pt.tx - sx0) * assembleT;
+            const ly = sy0 + (pt.ty - sy0) * assembleT;
+            const lz = sz0 + (pt.tz - sz0) * assembleT;
+
+            // Rotasi Y 3D
+            const rx = lx * cosR - lz * sinR;
+            const rz = lx * sinR + lz * cosR + 480;
+            const sc = fov / Math.max(80, rz);
+            const px = cx + rx * sc;
+            const py = cy + ly * sc;
+            if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
+
+            ctx.fillStyle = pt.color;
+            const sz = Math.max(1.2, pt.size * sc);
+            ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Layer 3: Gelombang Neon Shockwave saat Reveal (9s - 12.6s)
+        if (elapsed >= 8.7 && elapsed <= 13.0) {
+          for (let rIdx = 0; rIdx < 3; rIdx++) {
+            const rt = elapsed - 8.7 - rIdx * 0.45;
+            if (rt <= 0 || rt > 2.2) continue;
+            const rad = rt * Math.max(w, h) * 0.34;
+            const alpha = (1 - rt / 2.2) * 0.55;
+            ctx.strokeStyle = rIdx === 0 ? 'rgba(16,185,129,' + alpha + ')'
+              : rIdx === 1 ? 'rgba(34,211,238,' + alpha + ')'
+              : 'rgba(251,191,36,' + alpha + ')';
+            ctx.lineWidth = 3 - rt * 1.1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Reveal Logo Tajam
+        if (elapsed >= 9.0) {
+          const rv = easeOutCubic(Math.min(1, (elapsed - 9.0) / 1.1));
+          revealEl.style.opacity = rv.toFixed(2);
+          revealEl.style.transform = 'scale(' + (0.86 + rv * 0.14).toFixed(3) + ')';
+        }
+
+        if (elapsed >= duration) {
+          finishTeaser();
+          return;
+        }
+        state.teaserRaf = requestAnimationFrame(tick);
+      };
+
+      state.teaserRaf = requestAnimationFrame(tick);
+    }
+
+    function stopTeaser() {
+      state.teaserRunning = false;
+      if (state.teaserRaf) cancelAnimationFrame(state.teaserRaf);
+      state.teaserRaf = null;
+      if (state._teaserResize) {
+        window.removeEventListener('resize', state._teaserResize);
+        state._teaserResize = null;
+      }
+    }
+
+    function finishTeaser() {
+      stopTeaser();
+      routeAfterIntro();
+    }
+
+    function routeAfterIntro() {
+      const saved = safeGetStorage(CONFIG.storageKeys.license);
+      if (saved) {
+        const res = validateLicenseCode(saved, state.deviceId, formatDateCompact(new Date()), CONFIG.licenseSecret);
+        state.license = res;
+        if (res.valid && res.status === 'ACTIVE') {
+          setScreen('player');
+          return;
+        }
+      }
+      setScreen('paywall');
+    }
+
+    /* ==================== 2. PAYWALL & AKTIVASI ==================== */
+    function updatePaywallUi() {
+      $('display-device-id').textContent = state.deviceId;
+      const plan = CONFIG.plans[state.selectedPlan] || CONFIG.plans.BLN;
+
+      const isBln = state.selectedPlan === 'BLN';
+      $('pkg-bulanan').className = 'text-left p-4 rounded-xl bg-[#131d33] border-2 transition-all hover:bg-[#182542] ' + (isBln ? 'border-emerald-500' : 'border-slate-700/80');
+      $('pkg-tahunan').className = 'text-left p-4 rounded-xl bg-[#131d33] border-2 transition-all hover:bg-[#182542] ' + (!isBln ? 'border-emerald-500' : 'border-slate-700/80');
+      $('pkg-check-BLN').textContent = isBln ? 'Dipilih' : '';
+      $('pkg-check-BLN').className = isBln ? 'text-xs font-bold text-emerald-400' : 'hidden';
+      $('pkg-check-THN').textContent = !isBln ? 'Dipilih · Hemat Rp 100.000' : 'Hemat Rp 100.000';
+      $('pkg-check-THN').className = !isBln ? 'text-xs font-bold text-emerald-400' : 'text-xs font-semibold text-amber-400';
+
+      $('summary-plan-name').textContent = plan.name + ' (' + plan.days + ' hari)';
+      $('summary-plan-price').textContent = plan.priceLabel;
+
+      const waUrl = buildWaConfirmUrl(state.selectedPlan);
+      $('btn-wa-confirm').href = waUrl;
+      renderQrBox($('paywall-qr'), waUrl, 196);
+
+      const banner = $('paywall-status-banner');
+      const sumLabel = $('paywall-license-summary');
+      if (state.license && state.license.status === 'SCHEDULED') {
+        banner.className = 'mb-5 px-4 py-3 rounded-xl border border-amber-400/50 bg-amber-500/10 text-amber-200 text-sm font-medium';
+        banner.textContent = 'Dijadwalkan: ' + state.license.message;
+        sumLabel.textContent = 'Status: Dijadwalkan';
+        sumLabel.className = 'hidden sm:inline text-xs md:text-sm text-amber-400 font-semibold whitespace-nowrap';
+      } else if (state.license && state.license.status === 'EXPIRED') {
+        banner.className = 'mb-5 px-4 py-3 rounded-xl border border-rose-500/50 bg-rose-500/10 text-rose-200 text-sm font-medium';
+        banner.textContent = 'Expired: ' + state.license.message;
+        sumLabel.textContent = 'Status: Expired';
+        sumLabel.className = 'hidden sm:inline text-xs md:text-sm text-rose-400 font-semibold whitespace-nowrap';
+      } else {
+        banner.className = 'hidden';
+        sumLabel.textContent = 'Status: Belum Aktif';
+        sumLabel.className = 'hidden sm:inline text-xs md:text-sm text-slate-400 font-medium whitespace-nowrap';
+      }
+    }
+
+    function updatePromoPanel() {
+      const lic = state.license;
+      if (!lic || lic.status !== 'ACTIVE') return;
+      $('header-license-text').textContent = 'Aktif · ' + lic.daysLeft + ' hari lagi';
+      $('promo-status-label').textContent = 'Aktif (' + lic.daysLeft + ' hari)';
+      $('promo-plan-label').textContent = lic.planName;
+      $('promo-end-label').textContent = compactToDisplayDate(lic.endCompact);
+      $('promo-device-label').textContent = state.deviceId;
+      renderQrBox($('promo-qr'), buildWaConfirmUrl(lic.plan === 'THN' ? 'THN' : 'BLN'), 180);
+    }
+
+    function startLicenseWatchdog() {
+      clearInterval(state.licenseCheckTimer);
+      state.licenseCheckTimer = setInterval(() => {
+        const saved = safeGetStorage(CONFIG.storageKeys.license);
+        if (!saved) return;
+        const res = validateLicenseCode(saved, state.deviceId, formatDateCompact(new Date()), CONFIG.licenseSecret);
+        state.license = res;
+        if (state.screen === 'player' && res.status !== 'ACTIVE') {
+          showToast('Masa aktif habis. Layar dikunci kembali.');
+          setScreen('paywall');
+        } else if (state.screen === 'paywall' && res.status === 'ACTIVE') {
+          showToast('Jadwal aktif telah dimulai! Membuka pemutar TV...');
+          setScreen('player');
+        } else if (state.screen === 'player') {
+          updatePromoPanel();
+        }
+      }, 60000);
+    }
+
+    /* ==================== 3. PANEL ADMIN TERSEMBUNYI (7-TAP GESTUR) ==================== */
+    function handleBrandTap() {
+      const now = Date.now();
+      state.adminTapTimes = state.adminTapTimes.filter((t) => now - t < 3500);
+      state.adminTapTimes.push(now);
+      if (state.adminTapTimes.length >= 7) {
+        state.adminTapTimes = [];
+        openAdminPinModal();
+      }
+    }
+
+    function openAdminPinModal() {
+      const dlg = $('modal-admin-pin');
+      $('input-admin-pin').value = '';
+      $('admin-pin-error').textContent = '';
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      else dlg.setAttribute('open', 'open');
+      setTimeout(() => focusElement($('input-admin-pin')), 60);
+    }
+
+    function closeDialog(dlg) {
+      if (typeof dlg.close === 'function' && dlg.open) dlg.close();
+      else dlg.removeAttribute('open');
+    }
+
+    function syncAdminDatesFromPlan() {
+      const planCode = $('admin-plan').value;
+      const startInput = $('admin-start-date');
+      const endInput = $('admin-end-date');
+      if (!startInput.value) startInput.value = compactToDateInput(formatDateCompact(new Date()));
+      if (planCode === 'BLN') {
+        endInput.value = addDaysToIsoDate(startInput.value, 29);
+        endInput.disabled = true;
+      } else if (planCode === 'THN') {
+        endInput.value = addDaysToIsoDate(startInput.value, 364);
+        endInput.disabled = true;
+      } else {
+        endInput.disabled = false;
+        if (!endInput.value || endInput.value < startInput.value) {
+          endInput.value = addDaysToIsoDate(startInput.value, 14);
+        }
+      }
+    }
+
+    function openAdminPanel() {
+      const dlg = $('modal-admin-panel');
+      $('admin-device-id').value = state.deviceId;
+      $('admin-start-date').value = compactToDateInput(formatDateCompact(new Date()));
+      $('admin-plan').value = 'BLN';
+      $('admin-result-box').classList.add('hidden');
+      syncAdminDatesFromPlan();
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      else dlg.setAttribute('open', 'open');
+      setTimeout(() => focusElement($('btn-generate-code')), 60);
+    }
+
+    /* ==================== 4. PLAYLIST (2 SERVER + CACHE + AUTO-FALLBACK) ==================== */
+    function initPlayerBoot() {
+      const last = Number(safeGetStorage(CONFIG.storageKeys.lastServer) || '0');
+      const initialIdx = (last === 1) ? 1 : 0;
+      loadServerPlaylist(initialIdx, false, true);
+    }
+
+    function updateServerTabStyles(idx) {
+      state.activeServerIdx = idx;
+      safeSetStorage(CONFIG.storageKeys.lastServer, String(idx));
+      const t1 = $('tab-server-1');
+      const t2 = $('tab-server-2');
+      t1.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+      t2.setAttribute('aria-selected', idx === 1 ? 'true' : 'false');
+      t1.className = 'py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ' + (idx === 0 ? 'bg-emerald-500 text-[#04130d]' : 'text-slate-300 hover:text-white');
+      t2.className = 'py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors ' + (idx === 1 ? 'bg-emerald-500 text-[#04130d]' : 'text-slate-300 hover:text-white');
+    }
+
+    function getCachedPlaylist(idx) {
+      if (state.serverCache[idx] && state.serverCache[idx].length > 0) {
+        return state.serverCache[idx];
+      }
+      const raw = safeGetStorage(CONFIG.storageKeys.playlistPrefix + idx);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.serverCache[idx] = parsed;
+            return parsed;
+          }
+        } catch (e) { /* abaikan cache rusak */ }
+      }
+      return null;
+    }
+
+    async function fetchWithTimeout(url, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.text();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function loadServerPlaylist(idx, forceRefresh, allowBootFallback) {
+      updateServerTabStyles(idx);
+      const server = CONFIG.playlists[idx];
+      const statusEl = $('playlist-status-text');
+
+      if (!forceRefresh) {
+        const cached = getCachedPlaylist(idx);
+        if (cached) {
+          applyPlaylistChannels(cached, server.label + ' (cache)');
+          return;
+        }
+      }
+
+      statusEl.textContent = 'Memuat ' + server.label + '...';
+      renderChannelMessage('Memuat daftar channel dari ' + server.label + '...');
+
+      try {
+        const text = await fetchWithTimeout(server.url, 12000);
+        const channels = parseM3U(text);
+        if (channels.length === 0) throw new Error('Playlist kosong');
+        state.serverCache[idx] = channels;
+        // Simpan cache maksimal ~1500 channel agar aman di kuota localStorage WebView
+        if (channels.length <= 1500) {
+          safeSetStorage(CONFIG.storageKeys.playlistPrefix + idx, JSON.stringify(channels));
+        }
+        applyPlaylistChannels(channels, server.label + ' aktif');
+      } catch (err) {
+        if (allowBootFallback && idx === 0) {
+          showToast('Server 1 gagal dimuat, beralih otomatis ke Server 2...');
+          await loadServerPlaylist(1, false, false);
+          return;
+        }
+        state.channels = [];
+        state.filteredChannels = [];
+        statusEl.textContent = server.label + ' gagal dimuat';
+        $('channel-count-text').textContent = '0 ch';
+        renderChannelMessage('Tidak dapat memuat playlist ' + server.label + '. Periksa koneksi internet atau tekan Segarkan.', true);
+      }
+    }
+
+    function applyPlaylistChannels(channels, statusLabel) {
+      state.channels = channels;
+      $('playlist-status-text').textContent = statusLabel;
+      populateCategories(channels);
+      filterChannels();
+    }
+
+    function populateCategories(channels) {
+      const sel = $('select-category');
+      const prev = sel.value;
+      const groups = new Set();
+      for (let i = 0; i < channels.length; i++) groups.add(channels[i].group);
+      const sorted = Array.from(groups).sort((a, b) => a.localeCompare(b));
+      sel.innerHTML = '';
+      const allOpt = document.createElement('option');
+      allOpt.value = 'ALL';
+      allOpt.textContent = 'Semua Kategori (' + sorted.length + ')';
+      sel.appendChild(allOpt);
+      sorted.forEach((g) => {
+        const opt = document.createElement('option');
+        opt.value = g;
+        opt.textContent = g;
+        sel.appendChild(opt);
+      });
+      if (prev === 'ALL' || groups.has(prev)) sel.value = prev;
+    }
+
+    function filterChannels() {
+      const q = $('input-search').value.trim().toLowerCase();
+      const cat = $('select-category').value;
+      state.filteredChannels = state.channels.filter((ch) => {
+        if (cat !== 'ALL' && ch.group !== cat) return false;
+        if (q && !ch.name.toLowerCase().includes(q) && !ch.group.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      $('channel-count-text').textContent = state.filteredChannels.length + ' ch';
+      state.renderedCount = 0;
+      $('channel-list').innerHTML = '';
+
+      if (state.filteredChannels.length === 0) {
+        renderChannelMessage('Tidak ada channel yang cocok dengan pencarian.');
+        return;
+      }
+      renderMoreChannels();
+    }
+
+    function renderChannelMessage(text, withRetry) {
+      const list = $('channel-list');
+      list.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'p-5 text-center text-xs text-slate-400 space-y-3';
+      const p = document.createElement('p');
+      p.textContent = text;
+      box.appendChild(p);
+      if (withRetry) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-tv-focus', 'true');
+        btn.className = 'px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-xs font-bold';
+        btn.textContent = 'Coba Muat Ulang';
+        btn.onclick = () => loadServerPlaylist(state.activeServerIdx, true, false);
+        box.appendChild(btn);
+      }
+      list.appendChild(box);
+    }
+
+    function makeChannelLogoEl(ch, sizeClass) {
+      const wrap = document.createElement('div');
+      wrap.className = sizeClass + ' rounded-lg bg-[#070b14] border border-slate-700/70 flex items-center justify-center shrink-0 overflow-hidden';
+      const initials = (ch.name || 'TV').slice(0, 2).toUpperCase();
+      if (ch.logo) {
+        const img = document.createElement('img');
+        img.src = ch.logo;
+        img.alt = ch.name;
+        img.loading = 'lazy';
+        img.referrerPolicy = 'no-referrer';
+        img.className = 'w-full h-full object-contain p-0.5';
+        img.onerror = function () {
+          wrap.innerHTML = '';
+          const sp = document.createElement('span');
+          sp.className = 'text-[10px] font-extrabold text-emerald-400';
+          sp.textContent = initials;
+          wrap.appendChild(sp);
+        };
+        wrap.appendChild(img);
+      } else {
+        const sp = document.createElement('span');
+        sp.className = 'text-[10px] font-extrabold text-emerald-400';
+        sp.textContent = initials;
+        wrap.appendChild(sp);
+      }
+      return wrap;
+    }
+
+    function renderMoreChannels() {
+      const list = $('channel-list');
+      const oldMore = $('btn-load-more-ch');
+      if (oldMore) oldMore.remove();
+
+      const nextEnd = Math.min(state.filteredChannels.length, state.renderedCount + state.renderChunk);
+      const frag = document.createDocumentFragment();
+
+      for (let i = state.renderedCount; i < nextEnd; i++) {
+        const ch = state.filteredChannels[i];
+        const isActive = state.activeChannel && state.activeChannel.url === ch.url;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-tv-focus', 'true');
+        btn.setAttribute('role', 'listitem');
+        btn.dataset.chUrl = ch.url;
+        btn.className = 'w-full text-left flex items-center gap-2.5 p-2 rounded-xl border transition-colors ' +
+          (isActive ? 'bg-emerald-500/15 border-emerald-500/70' : 'bg-[#131d33]/80 border-slate-800 hover:bg-[#1a2844]');
+
+        btn.appendChild(makeChannelLogoEl(ch, 'w-10 h-10'));
+
+        const info = document.createElement('div');
+        info.className = 'flex-1 min-w-0';
+        const title = document.createElement('div');
+        title.className = 'text-xs font-bold text-white truncate';
+        title.textContent = ch.name;
+        const meta = document.createElement('div');
+        meta.className = 'text-[11px] text-slate-400 truncate mt-0.5 tabular-nums';
+        meta.textContent = (ch.index + 1) + ' · ' + ch.group;
+        info.appendChild(title);
+        info.appendChild(meta);
+        btn.appendChild(info);
+
+        const badge = document.createElement('span');
+        badge.className = 'px-1.5 py-0.5 rounded font-mono text-[10px] font-bold uppercase shrink-0 ' +
+          (ch.engine === 'ts'
+            ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+            : ch.engine === 'mp4'
+              ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+              : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30');
+        badge.textContent = ch.engine.toUpperCase();
+        btn.appendChild(badge);
+
+        btn.onclick = () => playChannel(ch, ch.engine);
+        frag.appendChild(btn);
+      }
+
+      state.renderedCount = nextEnd;
+
+      if (state.renderedCount < state.filteredChannels.length) {
+        const more = document.createElement('button');
+        more.id = 'btn-load-more-ch';
+        more.type = 'button';
+        more.setAttribute('data-tv-focus', 'true');
+        more.className = 'w-full py-2.5 rounded-xl bg-[#070b14] border border-slate-700 hover:bg-slate-800 text-xs font-semibold text-emerald-400';
+        more.textContent = 'Muat lebih banyak (' + (state.filteredChannels.length - state.renderedCount) + ' lagi)';
+        more.onclick = renderMoreChannels;
+        frag.appendChild(more);
+      }
+
+      list.appendChild(frag);
+    }
+
+    function highlightActiveChannelRow() {
+      const rows = $('channel-list').querySelectorAll('button[data-ch-url]');
+      rows.forEach((btn) => {
+        const active = state.activeChannel && btn.dataset.chUrl === state.activeChannel.url;
+        btn.className = 'w-full text-left flex items-center gap-2.5 p-2 rounded-xl border transition-colors ' +
+          (active ? 'bg-emerald-500/15 border-emerald-500/70' : 'bg-[#131d33]/80 border-slate-800 hover:bg-[#1a2844]');
+      });
+    }
+
+    /* ==================== 5. VIDEO PLAYER (HLS.js & MPEGTS.js) ==================== */
+    function stopPlayback() {
+      const video = $('tv-video');
+      if (state.hlsInstance) {
+        try { state.hlsInstance.destroy(); } catch (e) { /* abaikan */ }
+        state.hlsInstance = null;
+      }
+      if (state.mpegtsInstance) {
+        const p = state.mpegtsInstance;
+        state.mpegtsInstance = null;
+        try { p.pause(); } catch (e) { /* abaikan */ }
+        try { p.unload(); } catch (e) { /* abaikan */ }
+        try { p.detachMediaElement(); } catch (e) { /* abaikan */ }
+        try { p.destroy(); } catch (e) { /* abaikan */ }
+      }
+      video.pause();
+      video.removeAttribute('src');
+      try { video.load(); } catch (e) { /* abaikan */ }
+    }
+
+    function showPlayerOverlay(mode, message) {
+      $('player-idle-overlay').classList.toggle('hidden', mode !== 'idle');
+      $('player-loading-overlay').classList.toggle('hidden', mode !== 'loading');
+      $('player-error-overlay').classList.toggle('hidden', mode !== 'error');
+      $('player-top-overlay').classList.toggle('hidden', mode === 'idle');
+      if (mode === 'loading' && message) $('loading-channel-text').textContent = message;
+      if (mode === 'error' && message) $('player-error-text').textContent = message;
+    }
+
+    function playChannel(ch, forceEngine) {
+      if (!ch) return;
+      state.activeChannel = ch;
+      const engine = forceEngine || ch.engine || detectStreamEngine(ch.url);
+      state.activeEngine = engine;
+      const streamUrl = (forceEngine && forceEngine !== ch.engine && engine !== 'mp4')
+        ? toggleXtreamUrlEngine(ch.url, engine)
+        : ch.url;
+
+      stopPlayback();
+      highlightActiveChannelRow();
+      $('now-channel-title').textContent = ch.name;
+      $('now-channel-meta').textContent = CONFIG.playlists[state.activeServerIdx].label + ' · ' + ch.group;
+      $('now-engine-badge').textContent = engine.toUpperCase();
+      $('btn-switch-engine').textContent = engine.toUpperCase();
+      const logoWrap = $('now-logo-wrap');
+      logoWrap.innerHTML = '';
+      logoWrap.appendChild(makeChannelLogoEl(ch, 'w-full h-full'));
+
+      showPlayerOverlay('loading', 'Memuat ' + ch.name + ' (' + engine.toUpperCase() + ')...');
+      showControlBarTemporarily();
+
+      const video = $('tv-video');
+      let settled = false;
+      let failedOnce = false;
+
+      const handleEngineFailure = (reason) => {
+        if (failedOnce || state.activeChannel !== ch || state.activeEngine !== engine) return;
+        failedOnce = true;
+        clearTimeout(failTimeout);
+        stopPlayback();
+        const isHttpsPage = window.location.protocol === 'https:';
+        const mixedHint = isHttpsPage
+          ? ' Server IPTV sering mengalihkan stream ke HTTP sehingga diblokir oleh preview HTTPS browser; di APK Android TV stream tetap berjalan langsung.'
+          : '';
+        showPlayerOverlay('error', reason + mixedHint);
+      };
+
+      const failTimeout = setTimeout(() => {
+        if (!settled && video.readyState < 2) {
+          handleEngineFailure('Waktu koneksi habis untuk ' + ch.name + ' (' + engine.toUpperCase() + '). Coba lagi atau ganti engine manual.');
+        }
+      }, 15000);
+
+      video.onplaying = () => {
+        settled = true;
+        clearTimeout(failTimeout);
+        showPlayerOverlay('none');
+        syncPlayPauseButton();
+      };
+      video.onwaiting = () => {
+        if (settled) showPlayerOverlay('loading', 'Buffering ' + ch.name + '...');
+      };
+      video.onpause = () => syncPlayPauseButton();
+      video.onerror = () => {
+        if (!state.hlsInstance && !state.mpegtsInstance) {
+          handleEngineFailure('Stream ' + ch.name + ' (' + engine.toUpperCase() + ') tidak dapat diputar di browser ini.');
+        }
+      };
+
+      try {
+        if (engine === 'mp4') {
+          video.src = streamUrl;
+          const pr = video.play();
+          if (pr && pr.catch) pr.catch(() => {});
+        } else if (engine === 'ts') {
+          if (window.mpegts && window.mpegts.isSupported()) {
+            // Redam spam error console internal mpegts.js; ditangani via Events.ERROR
+            if (window.mpegts.LoggingControl) {
+              window.mpegts.LoggingControl.enableError = false;
+              window.mpegts.LoggingControl.enableWarn = false;
+            }
+            const player = window.mpegts.createPlayer({
+              type: 'mpegts',
+              isLive: !isDirectVideoUrl(streamUrl),
+              url: streamUrl,
+              cors: true,
+              withCredentials: false,
+            }, {
+              enableWorker: false,
+              lazyLoad: false,
+              enableStashBuffer: true,
+              stashInitialSize: 384,
+              autoCleanupSourceBuffer: true,
+              reuseRedirectedURL: true,
+            });
+            state.mpegtsInstance = player;
+            player.attachMediaElement(video);
+            player.load();
+            player.on(window.mpegts.Events.ERROR, (errType, errDetail) => {
+              const info = String(errDetail || '') + ' ' + String(errType || '');
+              // Beberapa channel .ts mengirim video MP4 langsung dari server (bukan HLS)
+              if (/unsupported|format|demux|media/i.test(info) && state.activeChannel === ch && state.activeEngine === 'ts') {
+                stopPlayback();
+                $('now-engine-badge').textContent = 'TS · MP4';
+                video.src = streamUrl;
+                video.onplaying = () => {
+                  settled = true;
+                  clearTimeout(failTimeout);
+                  showPlayerOverlay('none');
+                  syncPlayPauseButton();
+                };
+                video.onerror = () => {
+                  handleEngineFailure('Stream TS tidak didukung oleh player (server mengirim format non-TS).');
+                };
+                const prFallback = video.play();
+                if (prFallback && prFallback.catch) prFallback.catch(() => {});
+                return;
+              }
+              handleEngineFailure('Stream TS gagal dimuat (' + (errDetail || errType || 'Failed to fetch') + ').');
+            });
+            const pr = player.play();
+            if (pr && pr.catch) pr.catch(() => {});
+          } else {
+            handleEngineFailure('Engine mpegts.js tidak didukung di perangkat ini.');
+          }
+        } else {
+          if (window.Hls && window.Hls.isSupported()) {
+            const hls = new window.Hls({
+              maxBufferLength: 20,
+              enableWorker: true,
+              lowLatencyMode: false,
+            });
+            state.hlsInstance = hls;
+            hls.loadSource(streamUrl);
+            hls.attachMedia(video);
+            hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+              const pr = video.play();
+              if (pr && pr.catch) pr.catch(() => {});
+            });
+            hls.on(window.Hls.Events.ERROR, (ev, data) => {
+              if (data && data.fatal) {
+                handleEngineFailure('Stream HLS gagal dimuat (' + (data.details || 'network error') + ').');
+              }
+            });
+          } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = streamUrl;
+            const pr = video.play();
+            if (pr && pr.catch) pr.catch(() => {});
+          } else {
+            handleEngineFailure('HLS tidak didukung di perangkat ini.');
+          }
+        }
+      } catch (e) {
+        handleEngineFailure('Terjadi kesalahan saat memulai player (' + engine.toUpperCase() + ').');
+      }
+    }
+
+    function stepChannel(delta) {
+      const list = state.filteredChannels;
+      if (!list.length) return;
+      let idx = 0;
+      if (state.activeChannel) {
+        const found = list.findIndex((c) => c.url === state.activeChannel.url);
+        idx = found >= 0 ? (found + delta + list.length) % list.length : 0;
+      }
+      playChannel(list[idx], list[idx].engine);
+    }
+
+    function switchCurrentEngine() {
+      if (!state.activeChannel) {
+        showToast('Pilih channel terlebih dahulu');
+        return;
+      }
+      const order = ['ts', 'hls', 'mp4'];
+      const curIdx = order.indexOf(state.activeEngine);
+      const next = order[(curIdx + 1) % order.length];
+      showToast('Mengganti engine ke ' + next.toUpperCase() + '...');
+      playChannel(state.activeChannel, next);
+    }
+
+    function syncPlayPauseButton() {
+      const video = $('tv-video');
+      const paused = video.paused;
+      $('icon-play').classList.toggle('hidden', !paused);
+      $('icon-pause').classList.toggle('hidden', paused);
+      $('label-play-pause').textContent = paused ? 'Putar' : 'Jeda';
+    }
+
+    function showControlBarTemporarily() {
+      $('player-ctrl-bar').classList.remove('is-hidden');
+      $('player-top-overlay').classList.remove('is-hidden');
+      clearTimeout(state.controlHideTimer);
+      state.controlHideTimer = setTimeout(() => {
+        const video = $('tv-video');
+        if (state.screen === 'player' && !video.paused && $('player-error-overlay').classList.contains('hidden')) {
+          $('player-ctrl-bar').classList.add('is-hidden');
+          $('player-top-overlay').classList.add('is-hidden');
+        }
+      }, 4500);
+    }
+
+    function setDrawerOpen(open) {
+      state.drawerOpen = open;
+      $('channel-drawer').style.display = open ? 'flex' : 'none';
+      $('btn-toggle-drawer').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function setPromoOpen(open) {
+      state.promoOpen = open;
+      $('promo-panel').style.display = open ? 'flex' : 'none';
+      $('btn-toggle-promo').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    /* ==================== 6. NAVIGASI SPATIAL D-PAD ANDROID TV ==================== */
+    function isElementVisible(el) {
+      if (!el || el.disabled) return false;
+      const style = window.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    }
+
+    function getFocusScope() {
+      if ($('modal-admin-panel').open) return $('modal-admin-panel');
+      if ($('modal-admin-pin').open) return $('modal-admin-pin');
+      if (state.screen === 'teaser') return $('screen-teaser');
+      if (state.screen === 'paywall') return $('screen-paywall');
+      return $('screen-player');
+    }
+
+    function focusElement(el) {
+      if (!el || !isElementVisible(el)) return;
+      document.querySelectorAll('.tv-focused').forEach((n) => n.classList.remove('tv-focused'));
+      el.classList.add('tv-focused');
+      el.focus({ preventScroll: false });
+      try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* abaikan */ }
+    }
+
+    function moveSpatialFocus(dir) {
+      const scope = getFocusScope();
+      const candidates = Array.from(scope.querySelectorAll('[data-tv-focus="true"]')).filter(isElementVisible);
+      if (candidates.length === 0) return;
+      const current = document.activeElement;
+      if (!current || !candidates.includes(current)) {
+        focusElement(candidates[0]);
+        return;
+      }
+
+      const cr = current.getBoundingClientRect();
+      const cx = cr.left + cr.width / 2;
+      const cy = cr.top + cr.height / 2;
+
+      let best = null;
+      let bestScore = Infinity;
+
+      for (let i = 0; i < candidates.length; i++) {
+        const el = candidates[i];
+        if (el === current) continue;
+        const r = el.getBoundingClientRect();
+        const tx = r.left + r.width / 2;
+        const ty = r.top + r.height / 2;
+        const dx = tx - cx;
+        const dy = ty - cy;
+
+        let primary = 0, secondary = 0;
+        if (dir === 'right') {
+          if (dx <= 6) continue;
+          primary = dx; secondary = Math.abs(dy);
+        } else if (dir === 'left') {
+          if (dx >= -6) continue;
+          primary = -dx; secondary = Math.abs(dy);
+        } else if (dir === 'down') {
+          if (dy <= 6) continue;
+          primary = dy; secondary = Math.abs(dx);
+        } else if (dir === 'up') {
+          if (dy >= -6) continue;
+          primary = -dy; secondary = Math.abs(dx);
+        }
+
+        const score = primary + secondary * 2.15;
+        if (score < bestScore) {
+          bestScore = score;
+          best = el;
+        }
+      }
+
+      if (best) focusElement(best);
+    }
+
+    function handleRemoteKeys(e) {
+      if (state.screen === 'player') showControlBarTemporarily();
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+      if (e.key === 'PageUp' || e.key === 'ChannelUp') {
+        if (state.screen === 'player') { e.preventDefault(); stepChannel(-1); }
+        return;
+      }
+      if (e.key === 'PageDown' || e.key === 'ChannelDown') {
+        if (state.screen === 'player') { e.preventDefault(); stepChannel(1); }
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if ($('modal-admin-panel').open) closeDialog($('modal-admin-panel'));
+        else if ($('modal-admin-pin').open) closeDialog($('modal-admin-pin'));
+        return;
+      }
+
+      if (inInput && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        return; // Biarkan kursor bergerak saat mengetik
+      }
+      if (tag === 'select' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        return;
+      }
+
+      if (e.key === 'ArrowUp') { e.preventDefault(); moveSpatialFocus('up'); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); moveSpatialFocus('down'); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); moveSpatialFocus('left'); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); moveSpatialFocus('right'); }
+      else if (e.key === 'Enter' && !inInput) {
+        const ae = document.activeElement;
+        if (ae && ae.getAttribute('data-tv-focus') === 'true' && tag !== 'button' && tag !== 'a') {
+          e.preventDefault();
+          ae.click();
+        }
+      }
+    }
+
+    /* ==================== 7. EVENT BINDINGS & INIT ==================== */
+    function bindEvents() {
+      // Teaser
+      $('btn-skip-intro').addEventListener('click', finishTeaser);
+      $('btn-teaser-audio').addEventListener('click', () => {
+        state.teaserAudioOn = !state.teaserAudioOn;
+        if (state.teaserAudioOn) ensureAudioCtx();
+        $('icon-audio-off').classList.toggle('hidden', state.teaserAudioOn);
+        $('icon-audio-on').classList.toggle('hidden', !state.teaserAudioOn);
+        $('label-audio').textContent = state.teaserAudioOn ? 'Suara: Nyala' : 'Suara: Mati';
+        if (state.teaserAudioOn) playSynthCue(440, 0.35, 0.05, 'sine');
+      });
+
+      // Paywall
+      $('btn-replay-intro').addEventListener('click', () => {
+        setScreen('teaser');
+        startTeaser();
+        setTimeout(() => focusElement($('btn-skip-intro')), 80);
+      });
+      $('pkg-bulanan').addEventListener('click', () => { state.selectedPlan = 'BLN'; updatePaywallUi(); });
+      $('pkg-tahunan').addEventListener('click', () => { state.selectedPlan = 'THN'; updatePaywallUi(); });
+      $('btn-copy-device-id').addEventListener('click', () => copyText(state.deviceId, 'ID Perangkat disalin: ' + state.deviceId));
+      $('form-activate').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = $('input-activation-code').value.trim();
+        const fb = $('activation-feedback');
+        if (!code) {
+          fb.textContent = 'Masukkan kode aktivasi terlebih dahulu.';
+          fb.className = 'mt-2.5 text-xs md:text-sm min-h-[1.25rem] text-rose-400';
+          return;
+        }
+        const res = validateLicenseCode(code, state.deviceId, formatDateCompact(new Date()), CONFIG.licenseSecret);
+        state.license = res;
+        if (!res.valid) {
+          fb.textContent = res.message;
+          fb.className = 'mt-2.5 text-xs md:text-sm min-h-[1.25rem] text-rose-400';
+          return;
+        }
+        safeSetStorage(CONFIG.storageKeys.license, res.code);
+        if (res.status === 'ACTIVE') {
+          fb.textContent = 'Aktivasi berhasil! Membuka pemutar TV...';
+          fb.className = 'mt-2.5 text-xs md:text-sm min-h-[1.25rem] text-emerald-400 font-semibold';
+          showToast('Lisensi aktif! Selamat menonton.');
+          setTimeout(() => setScreen('player'), 350);
+        } else {
+          fb.textContent = res.message;
+          fb.className = 'mt-2.5 text-xs md:text-sm min-h-[1.25rem] text-amber-300 font-semibold';
+          updatePaywallUi();
+        }
+      });
+
+      // Gestur 7-Tap Rahasia Admin
+      $('brand-trigger-paywall').addEventListener('click', handleBrandTap);
+      $('brand-trigger-player').addEventListener('click', handleBrandTap);
+
+      // Modal PIN Admin
+      $('btn-cancel-pin').addEventListener('click', () => closeDialog($('modal-admin-pin')));
+      $('form-admin-pin').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if ($('input-admin-pin').value.trim() === CONFIG.adminPin) {
+          closeDialog($('modal-admin-pin'));
+          openAdminPanel();
+        } else {
+          $('admin-pin-error').textContent = 'PIN Admin salah.';
+        }
+      });
+
+      // Modal Panel Admin
+      $('btn-close-admin').addEventListener('click', () => closeDialog($('modal-admin-panel')));
+      $('btn-admin-use-current-id').addEventListener('click', () => { $('admin-device-id').value = state.deviceId; });
+      $('admin-plan').addEventListener('change', syncAdminDatesFromPlan);
+      $('admin-start-date').addEventListener('change', syncAdminDatesFromPlan);
+
+      $('btn-generate-code').addEventListener('click', () => {
+        const dev = normalizeDeviceId($('admin-device-id').value);
+        const startIso = $('admin-start-date').value;
+        const endIso = $('admin-end-date').value;
+        const plan = $('admin-plan').value;
+        if (!dev) { showToast('ID Perangkat harus format NK-XXXX-XXXX'); return; }
+        if (!startIso || !endIso || endIso < startIso) { showToast('Rentang tanggal tidak valid'); return; }
+
+        const code = generateLicenseCode(dev, startIso, endIso, plan, CONFIG.licenseSecret);
+        const check = validateLicenseCode(code, dev, formatDateCompact(new Date()), CONFIG.licenseSecret);
+        $('admin-generated-code').textContent = code;
+        $('admin-result-status').textContent = check.status === 'ACTIVE' ? 'Aktif' : check.status === 'SCHEDULED' ? 'Dijadwalkan' : 'Expired';
+        $('admin-result-status').className = 'font-bold ' + (check.status === 'ACTIVE' ? 'text-emerald-400' : check.status === 'SCHEDULED' ? 'text-amber-300' : 'text-rose-400');
+
+        const waNum = $('admin-client-wa').value.replace(/[^0-9]/g, '');
+        const planName = (CONFIG.plans[plan] || { name: plan }).name;
+        const msg =
+          'Kode Aktivasi NONGTON KEH\n' +
+          'ID Perangkat: ' + dev + '\n' +
+          'Paket: ' + planName + '\n' +
+          'Aktif: ' + compactToDisplayDate(dateInputToCompact(startIso)) + ' s/d ' + compactToDisplayDate(dateInputToCompact(endIso)) + '\n\n' +
+          'Kode:\n' + code;
+        $('btn-send-wa-client').href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg);
+        $('admin-result-box').classList.remove('hidden');
+        showToast('Kode aktivasi berhasil dibuat');
+      });
+
+      $('btn-copy-generated').addEventListener('click', () => {
+        copyText($('admin-generated-code').textContent, 'Kode aktivasi disalin');
+      });
+
+      $('btn-admin-reset-license').addEventListener('click', () => {
+        safeRemoveStorage(CONFIG.storageKeys.license);
+        state.license = null;
+        closeDialog($('modal-admin-panel'));
+        showToast('Lisensi perangkat ini dikunci kembali');
+        setScreen('paywall');
+      });
+
+      // Player Controls & Drawers
+      $('btn-toggle-drawer').addEventListener('click', () => setDrawerOpen(!state.drawerOpen));
+      $('btn-toggle-promo').addEventListener('click', () => setPromoOpen(!state.promoOpen));
+      $('btn-hide-promo').addEventListener('click', () => setPromoOpen(false));
+      $('tab-server-1').addEventListener('click', () => loadServerPlaylist(0, false, false));
+      $('tab-server-2').addEventListener('click', () => loadServerPlaylist(1, false, false));
+      $('btn-refresh-playlist').addEventListener('click', () => loadServerPlaylist(state.activeServerIdx, true, false));
+      $('input-search').addEventListener('input', filterChannels);
+      $('select-category').addEventListener('change', filterChannels);
+
+      $('btn-prev-ch').addEventListener('click', () => stepChannel(-1));
+      $('btn-next-ch').addEventListener('click', () => stepChannel(1));
+      $('btn-play-pause').addEventListener('click', () => {
+        const video = $('tv-video');
+        if (video.paused) video.play().catch(() => {});
+        else video.pause();
+        syncPlayPauseButton();
+      });
+      $('btn-mute').addEventListener('click', () => {
+        const video = $('tv-video');
+        video.muted = !video.muted;
+        $('icon-vol-on').classList.toggle('hidden', video.muted);
+        $('icon-vol-off').classList.toggle('hidden', !video.muted);
+      });
+      $('input-volume').addEventListener('input', (e) => {
+        const video = $('tv-video');
+        const val = Number(e.target.value);
+        video.volume = val;
+        video.muted = val === 0;
+        $('icon-vol-on').classList.toggle('hidden', video.muted);
+        $('icon-vol-off').classList.toggle('hidden', !video.muted);
+      });
+      $('btn-switch-engine').addEventListener('click', switchCurrentEngine);
+      $('btn-error-switch-engine').addEventListener('click', switchCurrentEngine);
+      $('btn-error-retry').addEventListener('click', () => {
+        if (state.activeChannel) playChannel(state.activeChannel, state.activeEngine);
+      });
+      $('btn-reload-stream').addEventListener('click', () => {
+        if (state.activeChannel) playChannel(state.activeChannel, state.activeEngine);
+      });
+      $('btn-fullscreen').addEventListener('click', () => {
+        const stage = $('player-stage');
+        if (!document.fullscreenElement) {
+          if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+      $('player-stage').addEventListener('mousemove', showControlBarTemporarily);
+      $('player-stage').addEventListener('click', showControlBarTemporarily);
+
+      window.addEventListener('keydown', handleRemoteKeys);
+    }
+
+    function boot() {
+      bindLogoFallbacks();
+      state.deviceId = getOrCreateDeviceId();
+      bindEvents();
+      startLicenseWatchdog();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('autostart') === '1') {
+        routeAfterIntro();
+      } else {
+        setScreen('teaser');
+        startTeaser();
+        setTimeout(() => focusElement($('btn-skip-intro')), 80);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

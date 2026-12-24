@@ -1,0 +1,6 @@
+{
+  "name": "NONGTON KEH",
+  "description": "Aplikasi IPTV Android TV / Google TV 16:9 dengan navigasi remote D-Pad, teaser 3D partikel, aktivasi offline, dan panel admin tersembunyi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
