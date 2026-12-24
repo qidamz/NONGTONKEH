@@ -2,13 +2,21 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NONGTON KEH — IPTV Android TV</title>
   <meta name="description" content="Aplikasi IPTV Android TV / Google TV 16:9 dengan navigasi remote D-Pad, teaser 3D partikel, aktivasi offline, dan panel admin tersembunyi." />
   <meta property="og:title" content="NONGTON KEH" />
   <meta property="og:description" content="Aplikasi IPTV Android TV / Google TV — apps by @qidamzphotograph" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NONGTON KEH" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -204,21 +212,25 @@
     <div class="min-h-full w-full max-w-[1320px] mx-auto px-6 py-6 md:px-10 md:py-7 flex flex-col justify-center">
 
       <!-- Baris Brand -->
-      <header class="flex items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-800/90">
-        <div class="flex items-center gap-4 min-w-0">
+      <header class="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-5 mb-6 border-b border-slate-800/90">
+        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
           <div class="logo-plate shrink-0">
-            <img id="paywall-logo-img" src="logo.png" alt="Logo NONGTON KEH" class="w-12 h-12 md:w-14 md:h-14 object-contain rounded-lg" />
+            <img id="paywall-logo-img" src="logo.png" alt="Logo NONGTON KEH" class="w-11 h-11 md:w-14 md:h-14 object-contain rounded-lg" />
           </div>
           <div class="min-w-0">
             <button id="brand-trigger-paywall" type="button" data-tv-focus="true" aria-label="NONGTON KEH"
-              class="text-left text-2xl md:text-3xl font-extrabold tracking-tight text-white hover:text-emerald-300 transition-colors rounded px-1 -ml-1 whitespace-nowrap">
+              class="text-left text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white hover:text-emerald-300 transition-colors rounded px-1 -ml-1 whitespace-nowrap">
               NONGTON KEH
             </button>
             <p class="text-xs md:text-sm font-medium text-emerald-400">apps by @qidamzphotograph</p>
           </div>
         </div>
-        <div class="flex items-center gap-3 shrink-0">
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0 ml-auto">
           <span id="paywall-license-summary" class="hidden sm:inline text-xs md:text-sm text-slate-400 font-medium whitespace-nowrap">Status: Belum Aktif</span>
+          <button id="btn-install-paywall" type="button" data-tv-focus="true"
+            class="hidden px-3.5 py-2 rounded-lg bg-emerald-500/15 border border-emerald-400/50 hover:bg-emerald-500/25 text-emerald-300 text-xs md:text-sm font-bold whitespace-nowrap shrink-0 transition-colors">
+            Pasang App
+          </button>
           <button id="btn-replay-intro" type="button" data-tv-focus="true"
             class="px-4 py-2 rounded-lg bg-[#0f172a] border border-slate-700/80 hover:bg-[#131d33] text-slate-200 text-xs md:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors">
             Putar Intro
@@ -343,8 +355,8 @@
   <section id="screen-player" class="screen-layer screen-hidden z-30 bg-[#070b14] flex flex-col overflow-hidden" aria-label="Pemutar TV NONGTON KEH" aria-hidden="true" inert>
 
     <!-- Header Atas Kompak -->
-    <header class="h-14 shrink-0 px-4 md:px-5 bg-[#0f172a] border-b border-slate-800 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 min-w-0">
+    <header class="min-h-14 shrink-0 px-3 sm:px-4 md:px-5 py-2 bg-[#0f172a] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <div class="logo-plate p-1 shrink-0 rounded-lg">
           <img id="header-logo-img" src="logo.png" alt="Logo NONGTON KEH" class="w-8 h-8 object-contain rounded" />
         </div>
@@ -357,8 +369,12 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-2 shrink-0 ml-auto">
         <span id="header-license-text" class="hidden sm:inline text-xs font-medium text-slate-300 mr-2 tabular-nums whitespace-nowrap"></span>
+        <button id="btn-install-player" type="button" data-tv-focus="true"
+          class="hidden px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/50 hover:bg-emerald-500/25 text-xs md:text-sm font-bold text-emerald-300 whitespace-nowrap shrink-0 transition-colors">
+          Pasang App
+        </button>
         <button id="btn-toggle-drawer" type="button" data-tv-focus="true" aria-expanded="true"
           class="px-3.5 py-1.5 rounded-lg bg-[#131d33] border border-slate-700 hover:bg-slate-700 text-xs md:text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors">
           Channel
@@ -680,6 +696,47 @@
       </div>
     </div>
   </dialog>
+
+  <!-- ==================== 6. MODAL PANDUAN PASANG iOS (ADD TO HOME SCREEN) ==================== -->
+  <dialog id="modal-ios-install" class="bg-transparent p-0 backdrop:bg-black/80 max-w-sm w-[92vw] rounded-2xl m-auto">
+    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl p-6 text-white shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <img src="/apple-touch-icon.png" alt="Ikon NONGTON KEH" class="w-12 h-12 rounded-xl border border-slate-700 shrink-0" />
+        <div>
+          <h2 class="text-base font-extrabold">Pasang di iPhone / iPad</h2>
+          <p class="text-xs text-emerald-400">Gratis tanpa App Store lewat Safari</p>
+        </div>
+      </div>
+      <ol class="space-y-3 text-sm text-slate-200 leading-relaxed">
+        <li class="flex gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span>Pastikan halaman ini dibuka lewat browser <strong>Safari</strong>, lalu ketuk tombol <strong>Bagikan (Share)</strong> — ikon kotak dengan panah ke atas.</span>
+        </li>
+        <li class="flex gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span>Gulir menu ke bawah lalu pilih <strong>Tambah ke Layar Utama</strong> (<em>Add to Home Screen</em>).</span>
+        </li>
+        <li class="flex gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span>Ketuk <strong>Tambah (Add)</strong> di pojok kanan atas. Ikon <strong>NONGTON KEH</strong> akan tampil layar penuh seperti aplikasi.</span>
+        </li>
+      </ol>
+      <p class="text-[11px] text-slate-400 bg-[#131d33] border border-slate-700/80 rounded-xl px-3 py-2">
+        Catatan iOS: film/series <strong>.mp4</strong> dan stream <strong>.m3u8 (HLS)</strong> berjalan paling optimal di iOS; beberapa stream live <strong>http://</strong> atau <strong>.ts</strong> bisa dibatasi oleh Safari.
+      </p>
+      <button id="btn-close-ios-install" type="button" data-tv-focus="true"
+        class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04130d] text-sm font-extrabold transition-colors">
+        Mengerti
+      </button>
+    </div>
+  </dialog>
+
+  <!-- Indikator Mode Offline -->
+  <div id="nk-offline-banner" role="status" aria-live="polite"
+    class="hidden fixed bottom-4 left-4 z-[95] px-3.5 py-2 rounded-xl bg-amber-500 text-[#1b1200] text-xs font-extrabold shadow-lg flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-[#1b1200] animate-pulse"></span>
+    <span>Mode Offline — Menampilkan data tersimpan</span>
+  </div>
 
   <!-- Toast Notifikasi Ringan -->
   <div id="nk-toast" role="status" aria-live="polite"
@@ -2358,10 +2415,103 @@
       window.addEventListener('keydown', handleRemoteKeys);
     }
 
+    /* ==================== PWA & PANDUAN INSTALL iOS ==================== */
+    function initPwaSupport() {
+      const protocol = window.location.protocol;
+      const host = window.location.hostname;
+      const isHttpOrigin =
+        protocol === 'https:' ||
+        host === 'localhost' ||
+        host === '127.0.0.1';
+
+      // Status koneksi offline / online
+      const offlineBanner = $('nk-offline-banner');
+      const syncOnlineBanner = () => {
+        if (!offlineBanner) return;
+        offlineBanner.classList.toggle('hidden', navigator.onLine !== false);
+      };
+      syncOnlineBanner();
+      window.addEventListener('online', syncOnlineBanner);
+      window.addEventListener('offline', syncOnlineBanner);
+
+      // Jangan daftarkan Service Worker / tombol PWA pada APK file://
+      if (!isHttpOrigin) return;
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        });
+      }
+
+      const isStandalone =
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+      if (isStandalone) return;
+
+      const ua = (window.navigator.userAgent || '').toLowerCase();
+      const isIOS = /iphone|ipad|ipod/.test(ua) || (ua.includes('macintosh') && 'ontouchend' in document);
+      const installButtons = [$('btn-install-paywall'), $('btn-install-player')].filter(Boolean);
+      const iosDialog = $('modal-ios-install');
+      const btnCloseIos = $('btn-close-ios-install');
+      let deferredInstallPrompt = null;
+
+      const showInstallButtons = (label) => {
+        installButtons.forEach((btn) => {
+          btn.textContent = label;
+          btn.classList.remove('hidden');
+        });
+      };
+
+      const hideInstallButtons = () => {
+        installButtons.forEach((btn) => btn.classList.add('hidden'));
+      };
+
+      if (isIOS) {
+        showInstallButtons('Pasang iOS');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        showInstallButtons('Pasang App');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        hideInstallButtons();
+        showToast('NONGTON KEH berhasil dipasang!');
+      });
+
+      installButtons.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            try {
+              await deferredInstallPrompt.prompt();
+              const choice = await deferredInstallPrompt.userChoice;
+              if (choice && choice.outcome === 'accepted') {
+                hideInstallButtons();
+              }
+              deferredInstallPrompt = null;
+            } catch (_) {}
+          } else if (isIOS && iosDialog && typeof iosDialog.showModal === 'function') {
+            iosDialog.showModal();
+          }
+        });
+      });
+
+      if (btnCloseIos && iosDialog) {
+        btnCloseIos.addEventListener('click', () => iosDialog.close());
+        iosDialog.addEventListener('click', (e) => {
+          if (e.target === iosDialog) iosDialog.close();
+        });
+      }
+    }
+
     function boot() {
       bindLogoFallbacks();
       state.deviceId = getOrCreateDeviceId();
       bindEvents();
+      initPwaSupport();
       startLicenseWatchdog();
 
       const params = new URLSearchParams(window.location.search);

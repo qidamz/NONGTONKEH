@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "NONGTON KEH — IPTV",
+  "short_name": "NONGTON KEH",
+  "description": "Aplikasi IPTV dan katalog film/series NONGTON KEH oleh @qidamzphotograph. Mendukung navigasi remote TV dan mode layar penuh di ponsel.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#070b14",
+  "background_color": "#070b14",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
